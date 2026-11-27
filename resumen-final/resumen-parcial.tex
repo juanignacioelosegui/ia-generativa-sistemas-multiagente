@@ -1,0 +1,1058 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,babel,backgrounds}
+\usepackage{hyperref}
+
+\hypersetup{hidelinks}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ---------- colores (escala de grises, para imprimir) ----------
+\definecolor{azul}{gray}{0.10}
+\definecolor{verde}{gray}{0.25}
+\definecolor{rojo}{gray}{0.15}
+\definecolor{naranja}{gray}{0.40}
+\definecolor{gris}{gray}{0.35}
+\definecolor{violeta}{gray}{0.30}
+
+\titleformat{\section}{\Large\bfseries}{Clase \thesection}{0.6em}{}[\vspace{-2pt}\titlerule]
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+
+% ---------- cajas ----------
+\newtcolorbox{saber}{enhanced,breakable,colback=white,colframe=black,boxrule=0.7pt,
+  colbacktitle=gray!15,coltitle=black,fonttitle=\bfseries,title={Lo que tenés que saber},
+  left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{trampa}{enhanced,breakable,colback=white,colframe=black,boxrule=0.7pt,
+  colbacktitle=gray!15,coltitle=black,fonttitle=\bfseries,title={Confusiones típicas (ojo en el choice)},
+  borderline={0.4pt}{2pt}{black,dashed},left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newtcolorbox{idea}{enhanced,colback=white,colframe=black,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+% ---------- estilos tikz ----------
+\tikzset{
+  caja/.style={draw=#1!70!black,fill=#1!10,rounded corners=3pt,align=center,
+    minimum height=0.8cm,inner sep=4pt,font=\small},
+  caja/.default=azul,
+  flecha/.style={-{Stealth[length=2.2mm]},thick,gris},
+  nota/.style={font=\footnotesize\itshape,text=gris,align=center},
+}
+
+\title{\textbf{IA Generativa Avanzada y Sistemas Multi-Agente}\\[0.4em]
+\Large Resumen para el parcial (clases 2 a 13)}
+\author{UTDT · Licenciatura en Tecnología Digital}
+\date{Noviembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{idea}
+\textbf{Cómo es el parcial (según lo que dijo el profe):}
+\begin{itemize}
+  \item Es \textbf{multiple choice}.
+  \item \textbf{No entra la clase 1} (De vectores a un LLM).
+  \item Probablemente entran los \textbf{grafos en RAG} (GraphRAG, clase 10).
+  \item \textbf{Va a ser fácil}: no va a los detalles, alcanza con \textbf{entender la idea general de cada tema}.
+\end{itemize}
+Por eso este resumen prioriza \emph{la idea de cada tema}, los contrastes que se prestan a preguntas
+de opción múltiple y las frases que resumen cada clase. Los números concretos de los notebooks quedan afuera.
+\end{idea}
+
+% =====================================================================
+\section*{El mapa del curso}
+
+El curso tiene dos mitades. La primera (clases 2 a 6) mira \textbf{el modelo por dentro}: cómo se arma, con qué
+unidades trabaja, cómo se entrena y se alinea. La segunda (clases 7 a 13) deja \textbf{los pesos congelados} y trabaja
+sobre \textbf{lo que le entra a la ventana} y \textbf{el programa que lo rodea}: prompts, RAG, memoria, grafos y agentes.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm and 0.35cm]
+  \node[caja=azul,text width=2.2cm] (t) {2 · Transformer};
+  \node[caja=azul,text width=2.2cm,right=of t] (k) {3 · Tokenizers};
+  \node[caja=azul,text width=2.2cm,right=of k] (e) {4 · Embeddings};
+  \node[caja=azul,text width=2.4cm,right=of e] (p) {5 · Pretraining y fine-tuning};
+  \node[caja=azul,text width=2.4cm,below=0.9cm of p] (a) {6 · Alineamiento y evaluación};
+  \node[caja=verde,text width=2.2cm,left=of a] (pe) {7 · Prompt eng.};
+  \node[caja=verde,text width=2.2cm,left=of pe] (r) {8 · RAG};
+  \node[caja=verde,text width=2.2cm,left=of r] (m) {9 · Memoria corto plazo};
+  \node[caja=verde,text width=2.2cm,below=0.9cm of m] (g) {10 · Memoria largo plazo y grafos};
+  \node[caja=naranja,text width=2.2cm,right=of g] (ag1) {11 · Agentes (loop)};
+  \node[caja=naranja,text width=2.2cm,right=of ag1] (ag2) {12 · Agentes (tools, MCP)};
+  \node[caja=naranja,text width=2.4cm,right=of ag2] (pl) {13 · Planning y verificación};
+  \draw[flecha] (t)--(k); \draw[flecha] (k)--(e); \draw[flecha] (e)--(p); \draw[flecha] (p)--(a);
+  \draw[flecha] (a)--(pe); \draw[flecha] (pe)--(r); \draw[flecha] (r)--(m); \draw[flecha] (m)--(g);
+  \draw[flecha] (g)--(ag1); \draw[flecha] (ag1)--(ag2); \draw[flecha] (ag2)--(pl);
+  \node[nota,above=0.15cm of k,xshift=1.4cm] {el modelo por dentro (se tocan los pesos)};
+  \node[nota,below=0.15cm of ag2] {el modelo congelado + el programa que lo rodea};
+\end{tikzpicture}
+\end{center}
+
+\begin{idea}
+\textbf{Tres frases que ordenan todo el curso:}
+\begin{enumerate}
+  \item \emph{``El prompt no reentrena: condiciona una distribución ya entrenada.''} (clase 7)
+  \item \emph{``El modelo no recuerda: lee.''} Toda la memoria es decidir qué vuelve a entrar a la ventana. (clases 9--10)
+  \item \emph{``El modelo no actúa: escribe.''} Un agente es un programa que le cede al modelo el próximo paso. (clases 11--12)
+\end{enumerate}
+\end{idea}
+
+% =====================================================================
+\setcounter{section}{1}
+\section{Attention is All You Need --- el Transformer}
+
+\subsection{La idea general}
+El Transformer (Vaswani et al., 2017) es una arquitectura basada \textbf{enteramente en atención}, sin recurrencia ni
+convoluciones. En clase se reconstruyó \textbf{pieza por pieza}, donde cada pieza nueva arregla una limitación de la anterior:
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.25cm]
+  \foreach \n/\t [count=\i] in {b/bigrama,pr/promedio del pasado,at/atención (q·k),mh/multi-head,bl/bloque Transformer}{
+    \ifnum\i=1 \node[caja,text width=1.9cm] (\n) {\t};
+    \else \node[caja,text width=1.9cm,right=of \last] (\n) {\t}; \fi
+    \xdef\last{\n}
+  }
+  \draw[flecha] (b)--(pr); \draw[flecha] (pr)--(at); \draw[flecha] (at)--(mh); \draw[flecha] (mh)--(bl);
+  \node[nota,text width=1.9cm,below=0.15cm of pr] {sin orden ni relevancia};
+  \node[nota,text width=1.9cm,below=0.15cm of b] {sin contexto};
+  \node[nota,text width=1.9cm,below=0.15cm of at] {pesos según contenido};
+  \node[nota,text width=1.9cm,below=0.15cm of mh] {varias relaciones};
+  \node[nota,text width=1.9cm,below=0.15cm of bl] {FFN + residual + LN};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Tokens, $V$ y $T$.} $V$ = tamaño del vocabulario (fijo para todo el modelo). $T$ = largo de \emph{esta} secuencia
+  (varía). Carácter: $V$ chico y $T$ largo; palabra: $V$ enorme y $T$ corto; subpalabra (BPE) en el medio.
+  \item \textbf{Bigrama.} Predice el próximo token mirando \emph{sólo} el actual: es una tabla $V\times V$. Entrenarlo equivale a
+  \emph{contar pares}. Su techo: no tiene contexto.
+  \item \textbf{Promediar el pasado.} Toda agregación ponderada de tokens es una multiplicación de matrices
+  (\texttt{wei @ x}) con una \textbf{máscara causal} (el futuro en $-\infty$, luego softmax). El promedio uniforme pierde el
+  \textbf{orden} y la \textbf{relevancia}.
+  \item \textbf{Self-attention.} Cada token emite tres proyecciones aprendidas: \textbf{query} (qué busco), \textbf{key} (qué ofrezco)
+  y \textbf{value} (qué aporto si me eligen). La afinidad es un producto interno $q\cdot k$:
+  \[ \text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+\text{máscara}\right)V \]
+  El $1/\sqrt{d_k}$ es \textbf{control de varianza}: evita que el softmax se sature y se apague el gradiente.
+  \item \textbf{Positional encoding.} La atención es ciega al orden (equivariante a permutaciones), así que se suma
+  $\text{embedding}(\text{token})+\text{PE}(\text{pos})$.
+  \item \textbf{Multi-head.} $H$ cabezas independientes en subespacios de tamaño $C/H$, concatenadas y mezcladas con $W_O$.
+  Cuesta los mismos parámetros que una cabeza grande pero captura varias relaciones a la vez.
+  \item \textbf{Bloque Transformer.} La atención \emph{comunica} tokens; la \textbf{FFN} \emph{procesa} cada token por separado.
+  Las \textbf{conexiones residuales} ($x\leftarrow x+\text{Sublayer}(x)$) y la \textbf{LayerNorm} hacen entrenable la profundidad.
+  Se apilan $N$ bloques (BERT-base 12, GPT-3 96).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.28cm]
+  \node[caja=gris,text width=3.2cm] (in) {tokens $\to$ embedding + PE};
+  \node[caja=naranja,text width=3.2cm,above=of in] (ln1) {LayerNorm};
+  \node[caja=azul,text width=3.2cm,above=of ln1] (mh) {Multi-Head Attention\\\footnotesize(comunica)};
+  \node[circle,draw,above=of mh,inner sep=1pt] (s1) {$+$};
+  \node[caja=naranja,text width=3.2cm,above=of s1] (ln2) {LayerNorm};
+  \node[caja=verde,text width=3.2cm,above=of ln2] (ff) {FFN\\\footnotesize(procesa cada token)};
+  \node[circle,draw,above=of ff,inner sep=1pt] (s2) {$+$};
+  \node[caja=gris,text width=3.2cm,above=of s2] (out) {lineal $\to$ softmax\\\footnotesize próximo token};
+  \draw[flecha] (in)--(ln1); \draw[flecha] (ln1)--(mh); \draw[flecha] (mh)--(s1); \draw[flecha] (s1)--(ln2);
+  \draw[flecha] (ln2)--(ff); \draw[flecha] (ff)--(s2); \draw[flecha] (s2)--(out);
+  \draw[flecha,rojo] ($(in.north)!0.5!(ln1.south)$) -- ++(2.3,0) |- (s1.east);
+  \draw[flecha,rojo] ($(s1.north)!0.5!(ln2.south)$) -- ++(2.3,0) |- (s2.east);
+  \node[nota,text=rojo] at ($(s1)+(3.2,-0.6)$) {residual};
+  \node[draw=azul,dashed,rounded corners,fit=(ln1)(s2),inner sep=6pt,label={[nota]left:$\times N$}] {};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Las tres variantes}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l X l X l}
+\toprule
+ & \textbf{Atención} & \textbf{Máscara} & \textbf{Para qué} & \textbf{Ejemplo}\\
+\midrule
+Encoder-only & self, bidireccional & no & comprender / representar & BERT\\
+Decoder-only & self causal & causal & generar (modelo de lenguaje) & GPT\\
+Encoder-decoder & self + \textbf{cross-attention} & causal en el decoder & secuencia a secuencia (traducir) & T5, el paper\\
+\bottomrule
+\end{tabularx}
+\end{center}
+En la \textbf{cross-attention} la $Q$ viene del decoder y $K,V$ del encoder. Se enmascara sólo cuando ver un token sería
+``hacer trampa'' respecto de lo que falta generar.
+
+\begin{saber}
+\begin{itemize}
+  \item Cada pieza del Transformer resuelve una limitación concreta de la anterior.
+  \item Q/K deciden \emph{a quién} se atiende; V es \emph{qué} se transporta.
+  \item Atención = comunicar entre tokens; FFN = cómputo por token; residual + LayerNorm = profundidad entrenable.
+  \item El costo de la atención crece como $O(T^2)$: las secuencias largas son caras.
+  \item Lo que se construyó en clase es un \textbf{decoder-only}, la base de los modelos generativos.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{$V$ no es $T$.} $V$ es cuántos símbolos existen; $T$ es cuántos tokens tiene este texto.
+  \item \textbf{Self vs cross.} En self, Q, K y V salen de la misma secuencia. En cross, Q de una y K, V de otra.
+  \item \textbf{Multi-head no agrega parámetros} en Q/K/V respecto de una cabeza del mismo ancho total.
+  \item El \textbf{batch} es sólo paralelismo: las secuencias del batch nunca se mezclan.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Detrás de la IA --- Tokenizers}
+
+\subsection{La idea general}
+El tokenizer es un \textbf{paso de preprocesamiento separado del modelo, determinista}, que fija la unidad mínima con la que
+opera el LLM: el \textbf{token}, no el carácter. Se entrena \textbf{aparte} y \textbf{sin gradiente}: es un conteo de frecuencias.
+Muchas ``rarezas'' de los LLMs no son fallas de razonamiento sino consecuencias de la tokenización.
+
+\begin{itemize}
+  \item \textbf{Code points vs bytes.} Unicode asigna un número (code point) a cada carácter (hay $\sim$150.000).
+  Usarlos como vocabulario sería enorme e inestable. \textbf{UTF-8} reescribe cada code point como 1 a 4 \textbf{bytes} (0--255):
+  un alfabeto base \textbf{chico, fijo y universal} de 256 símbolos, sin fuera-de-vocabulario. UTF-8 no comprime: cambia la unidad.
+  \item \textbf{El problema de los 256 bytes:} $T$ crece demasiado (y la atención cuesta $O(T^2)$).
+  \item \textbf{BPE (Byte-Pair Encoding).} Repite: contar pares adyacentes y \textbf{fusionar el más frecuente} en un token nuevo.
+  Vocabulario final $= 256 + \text{n° de merges}$. El tamaño (\texttt{vocab\_size}) es un hiperparámetro.
+  \item \textbf{train / encode / decode.} \emph{Train} descubre los merges (por frecuencia, una vez). \emph{Encode} los aplica
+  \textbf{en el orden en que se aprendieron} (prioridad de merge, no frecuencia). \emph{Decode} sólo consulta la tabla id $\to$ bytes.
+  Debe cumplirse \texttt{decode(encode(s)) == s}.
+  \item \textbf{Regex splitting.} Antes de BPE se parte el texto en palabras, números, puntuación y espacios para que los merges
+  no crucen esas fronteras (si no, ``perro'', ``perro.'' y ``perro!'' serían tokens distintos). Esos patrones se escriben a mano
+  y están sesgados al inglés.
+  \item \textbf{Tokens especiales} (\texttt{<|endoftext|>}, \texttt{<|im\_start|>}\dots): marcas de control agregadas a mano,
+  fuera de BPE, que el modelo tiene que aprender a usar.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[font=\small\ttfamily]
+  \node[anchor=west] (a) at (0,0)    {a a a b d a a a b a c \ \normalfont(11 tokens)};
+  \node[anchor=west] (b) at (0,-0.6) {Z a b d Z a b a c \ \normalfont(9) \quad\textit{merge aa}$\to$Z};
+  \node[anchor=west] (c) at (0,-1.2) {Z Y d Z Y a c \ \normalfont(7) \quad\textit{merge ab}$\to$Y};
+  \node[anchor=west] (d) at (0,-1.8) {X d X a c \ \normalfont(5) \quad\textit{merge ZY}$\to$X};
+  \node[nota,anchor=west] at (0,-2.4) {BPE construye unidades cada vez más largas: de bytes a subpalabras};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Algoritmos y librerías}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Algoritmo / librería} & \textbf{Qué es} & \textbf{Idea}\\
+\midrule
+BPE & algoritmo & fusiona el par más frecuente (bottom-up)\\
+WordPiece & algoritmo (BERT) & fusiona el par que más sube la verosimilitud; marca \texttt{\#\#}\\
+Unigram & algoritmo & parte de un vocabulario grande y \textbf{poda} (top-down); EM + Viterbi\\
+tiktoken & librería (OpenAI) & BPE byte-level; \textbf{sólo infiere}, no entrena\\
+SentencePiece & librería (Google) & corre BPE o Unigram sobre \textbf{code points}; entrena e infiere\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{saber}
+\begin{itemize}
+  \item El modelo ve \textbf{tokens}: por eso falla al contar letras (``strawberry''), con números, con espacios finales,
+  rinde peor fuera del inglés, y JSON gasta más tokens que YAML.
+  \item \textbf{SolidGoldMagikarp}: el tokenizer y el modelo se entrenan con corpus distintos; un token frecuente para el tokenizer
+  pero ausente en el corpus del modelo queda con un embedding \textbf{nunca entrenado}.
+  \item En la práctica se usa el tokenizer para \textbf{contar tokens} (costo, ventana, chunks de RAG), truncar y depurar.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{Entrenar el tokenizer $\neq$ entrenar el modelo.} El tokenizer no usa redes ni gradiente.
+  \item \textbf{Algoritmo $\neq$ librería.} WordPiece es un algoritmo; SentencePiece es una librería que puede correr BPE o Unigram.
+  \item Un vocabulario de 200k tokens \emph{no} contradice que haya 150k code points: son unidades distintas.
+  \item \textbf{Encode no elige por frecuencia}: aplica los merges en el orden aprendido.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Embeddings}
+
+\subsection{Word embeddings: de identidad a significado}
+Un embedding es una \textbf{tabla} $C\in\mathbb{R}^{V\times d}$: embeber el token $i$ es \textbf{leer la fila $i$}
+(equivale a \texttt{one\_hot(i) @ C}). En un LLM esa tabla se aprende \textbf{dentro del modelo}, end-to-end, con la misma loss
+de next-token. La regla para medir parecido atraviesa todo: la \textbf{similitud coseno} $\cos(a,b)=\frac{a\cdot b}{\|a\|\|b\|}$
+(mide dirección, no tamaño).
+
+\begin{itemize}
+  \item \textbf{One-hot:} codifica identidad, cero significado (el coseno entre dos one-hot siempre es 0).
+  \item \textbf{Hipótesis distribucional:} palabras que aparecen en contextos parecidos tienen significados parecidos
+  (el ejemplo del ``tezgüino'').
+  \item \textbf{Contar:} matriz de co-ocurrencia $\to$ \textbf{PPMI} (saca el efecto de la frecuencia) $\to$ \textbf{SVD} (baja la dimensión).
+  Funciona pero no escala.
+  \item \textbf{Predecir: word2vec} (2013). Una tarea descartable (skip-gram: dada la central, predecir el contexto; CBOW al revés).
+  ``La tarea es la excusa; los vectores son el premio.'' Es \textbf{self-supervised}. El truco \textbf{negative sampling} cambia un
+  softmax sobre todo $V$ por $k+1$ preguntas binarias ``¿este par es real?'' ($O(k)$ en vez de $O(V)$).
+  \item \textbf{GloVe:} ``contar y después aprender''. Una regresión sobre la matriz de co-ocurrencia (sin red) que fuerza que los
+  cocientes de probabilidades se vuelvan diferencias de vectores. Las analogías ($\text{rey}-\text{hombre}+\text{mujer}\approx\text{reina}$)
+  son direcciones del espacio.
+  \item \textbf{El techo: embeddings estáticos.} Un vector fijo por palabra no distingue sentidos (``banco'' de plaza vs banco de plata).
+  La solución son los \textbf{embeddings contextuales}: justamente lo que hace la self-attention.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+  \draw[->,gris] (0,0)--(5.2,0); \draw[->,gris] (0,0)--(0,3.4);
+  \fill[azul] (1,0.8) circle(2pt) node[below right,font=\small]{hombre};
+  \fill[azul] (1.4,2.5) circle(2pt) node[above left,font=\small]{mujer};
+  \fill[rojo] (3.6,0.9) circle(2pt) node[below right,font=\small]{rey};
+  \fill[rojo] (4.0,2.6) circle(2pt) node[above right,font=\small]{reina};
+  \draw[flecha,verde] (1,0.8)--(1.38,2.42);
+  \draw[flecha,verde] (3.6,0.9)--(3.98,2.52);
+  \node[nota] at (2.6,3.9) {la misma dirección codifica ``género''};
+  \node[nota,anchor=west] at (5.6,2.2) {one-hot $\to$ contar (PPMI+SVD)};
+  \node[nota,anchor=west] at (5.6,1.6) {$\to$ predecir (word2vec)};
+  \node[nota,anchor=west] at (5.6,1.0) {$\to$ GloVe (contar + aprender)};
+  \node[nota,anchor=west] at (5.6,0.4) {$\to$ contextual (Transformer)};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Sentence embeddings: el motor de la ``R'' de RAG}
+Para comparar textos hace falta \textbf{un vector por oración}. Sirve para similitud, detectar duplicados, clustering, features y
+\textbf{búsqueda semántica} (de la que cuelga RAG).
+\begin{itemize}
+  \item \textbf{Promediar word vectors:} un buen piso (captura el tema), pero tiene tres agujeros: ignora el \textbf{orden}
+  (``el perro mordió al hombre'' = ``el hombre mordió al perro''), se \textbf{diluye} con el relleno y descarta lo que está
+  \textbf{fuera de vocabulario}.
+  \item \textbf{BERT} (encoder bidireccional, entrenado con \emph{masked language modeling}) da un vector contextual \emph{por token}.
+  Crudo, es malo para coseno: nunca lo entrenaron para que ``cerca en significado'' implique ``cerca en coseno''.
+  \item \textbf{SBERT = BERT + pooling + entrenamiento contrastivo.} El \emph{pooling} (mean, \texttt{[CLS]} o último token) lleva
+  a un vector por oración; el \emph{contrastivo} (red siamesa, in-batch negatives) acerca pares parecidos y aleja los distintos.
+  ``El pretraining pone el conocimiento; el contrastivo pone la métrica.''
+  \item Lo mismo se hace sobre un \textbf{GPT (decoder)}: como es causal, se lee el \textbf{último token}.
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item \textbf{Un embedder, un espacio:} la query y los documentos se embeben con el \textbf{mismo modelo}. Cambiar de embedder
+  obliga a \textbf{re-indexar todo}.
+  \item Búsqueda semántica = embeber la query, coseno contra los documentos, \textbf{top-k}. Encuentra por significado aunque no
+  haya palabras en común.
+  \item Hay tres cosas que se llaman ``embedding'': el de entrada (lookup por token), el contextual (por token, con contexto) y el
+  \textbf{del texto} (uno por query o documento: es el que se usa para buscar).
+  \item En RAG hay tres modelos: el LLM generador, el embedder del índice y el de la query (estos dos, el mismo).
+  El generador \textbf{recibe texto, nunca vectores}.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item BERT es un motor de \textbf{comprensión}, no un generador ni un medidor de similitud ``de fábrica''.
+  \item Word2vec y GloVe son \textbf{estáticos}; BERT/SBERT son \textbf{contextuales}.
+  \item Negative sampling \emph{no} es un softmax más chico: son $k+1$ clasificaciones binarias independientes (sigmoide).
+  \item \textbf{Simétrico} (comparar textos del mismo tipo) vs \textbf{asimétrico} (query corta $\to$ pasaje largo, el caso de RAG).
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Pretraining y Fine-tuning}
+
+\subsection{Pretraining: datos, escala y modelo base}
+El algoritmo (predecir el próximo token) ya está; lo que separa un modelo potente de uno que balbucea son \textbf{los datos y la escala}.
+Preentrenar es \textbf{ingeniería empírica}: cada decisión se gana midiendo.
+\begin{itemize}
+  \item \textbf{Perplexity} $=\exp(\text{cross-entropy})$: el número efectivo de opciones entre las que el modelo duda. Va de 1 (perfecto)
+  a $V$. Es mal juez de la data: depende del tokenizer, premia parecerse al corpus de referencia y no mide razonar.
+  \item \textbf{Ablations:} el buen juez. Dos entrenamientos (chicos) idénticos salvo \textbf{un solo factor}, evaluados en tareas con
+  respuesta conocida.
+  \item \textbf{Curación (embudo):} filtro de URL, extracción de texto, filtro de idioma, filtros de calidad (Gopher, C4),
+  \textbf{deduplicación} (MinHash), anonimizar \textbf{PII}. Calidad $>$ cantidad. Referencia abierta: \textbf{FineWeb}.
+  \item \textbf{Scaling laws:} la loss baja como una \textbf{power law} (recta en log-log) hasta un piso irreducible. Se entrenan modelos
+  chicos, se fitea la curva y se \textbf{predice} el modelo grande antes de gastar. El cómputo está atado: $C\approx 6ND$.
+  \item \textbf{Chinchilla vs Gopher:} con el mismo cómputo, Chinchilla (70B, más datos) le ganó a Gopher (280B). Óptimo para entrenar:
+  $\sim$\textbf{20 tokens por parámetro}. Pero si importa la \textbf{inferencia}, conviene \textbf{sobre-entrenar} un modelo chico
+  (Llama 3 8B: $\sim$1900 tokens/param).
+  \item \textbf{Modelo base:} un ``simulador de documentos de internet''. \emph{Sabe} mucho, pero \emph{no se comporta}: ante
+  ``¿Cuál es la capital de Francia?'' puede seguir con más preguntas. Con few-shot responde: el conocimiento está, falta el comportamiento.
+  \item \textbf{Continued pretraining:} el mismo loop desde un checkpoint, con texto nuevo. Sirve para agregar \textbf{conocimiento}
+  (por ejemplo, un idioma). Hay que mezclar datos viejos para evitar el \textbf{catastrophic forgetting}.
+\end{itemize}
+
+\subsection{Fine-tuning: del base al asistente, y barato}
+\begin{itemize}
+  \item \textbf{SFT / instruction tuning:} el mismo loop de next-token, pero con pares \textbf{instrucción $\to$ respuesta}
+  (behavior cloning). Se \textbf{enmascara el prompt}: la loss sólo cae sobre la respuesta. Pocos ejemplos buenos y variados alcanzan
+  (\textbf{LIMA}: calidad $>$ cantidad).
+  \item \textbf{Chat templates:} serializan roles (system / user / assistant) con tokens especiales. Hay que usar el \textbf{mismo template}
+  al entrenar y al servir (\texttt{apply\_chat\_template}).
+  \item \textbf{Full fine-tuning} mueve todos los pesos: con Adam son $\sim$16 bytes por parámetro (un 7B pide $\sim$112 GB).
+  \item \textbf{PEFT:} congelar el base y entrenar $<1\%$. Familias: \emph{adapters} (capas nuevas), \emph{soft prompts / prefix tuning}
+  (vectores en la entrada) y \textbf{LoRA}.
+  \item \textbf{LoRA:} el cambio $\Delta W$ tiene \textbf{rango bajo}, así que se aprende como $\Delta W=BA$ (dos matrices flacas de rango $r$).
+  $B$ arranca en cero, así que el modelo arranca idéntico al base. Se puede \textbf{fusionar} con $W$: sin latencia extra.
+  Adapters de megabytes, intercambiables por tarea.
+  \item \textbf{QLoRA = LoRA + base cuantizado a 4 bits} (\textbf{NF4}, niveles en los cuantiles de una normal), con double quantization y
+  paged optimizers. Los cálculos se hacen en 16 bits (de-cuantizando al vuelo). Un 7B entra en una T4 gratis.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[caja=gris,text width=2.6cm] (pt) {\textbf{Pretraining}\\\footnotesize texto crudo · caro\\conocimiento};
+  \node[caja=azul,text width=2.6cm,right=of pt] (sft) {\textbf{SFT}\\\footnotesize demostraciones\\comportamiento};
+  \node[caja=violeta,text width=2.6cm,right=of sft] (rl) {\textbf{RLHF / DPO}\\\footnotesize preferencias\\(clase 6)};
+  \draw[flecha] (pt)--(sft); \draw[flecha] (sft)--(rl);
+  \node[nota,below=0.1cm of sft,text width=8cm] {misma loss de next-token en pretraining y SFT; cambian los datos y qué pesos se mueven};
+  % LoRA
+  \begin{scope}[xshift=10.6cm,yshift=0.2cm]
+    \node[draw,fill=gris!15,minimum width=1.4cm,minimum height=1.4cm] (W) {$W$};
+    \node[font=\scriptsize,below=0.05cm of W] {congelado};
+    \node[draw,fill=verde!20,minimum width=0.35cm,minimum height=1.4cm,right=0.5cm of W] (B) {$B$};
+    \node[draw,fill=verde!20,minimum width=1.4cm,minimum height=0.35cm,right=0.15cm of B] (A) {$A$};
+    \node[font=\scriptsize,below=0.5cm of A,xshift=-0.3cm] {entrenable, rango $r$};
+    \node at ($(W.east)!0.5!(B.west)$) {$+$};
+    \node[font=\small,above=0.15cm of B,xshift=0.4cm] {$h=Wx+\frac{\alpha}{r}BAx$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{saber}
+\begin{itemize}
+  \item Pretraining compra \textbf{competencia/conocimiento} (caro, una vez); el fine-tuning ajusta \textbf{comportamiento} (barato).
+  \item \textbf{Conocimiento nuevo $\to$ continued pretraining. Comportamiento nuevo $\to$ SFT.} No se sustituyen.
+  \item Scaling laws: el rendimiento se \textbf{predice} desde modelos chicos.
+  \item Escalera de costo: full fine-tuning $\to$ LoRA ($<1\%$ entrenable) $\to$ QLoRA (además, base en 4 bits).
+  \item El SFT tiene un techo: imitar demostraciones no expresa \textbf{preferencias}. Eso abre el alineamiento.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{LoRA no agrega latencia} si se fusiona; los adapters sí la agregan.
+  \item En QLoRA lo que se cuantiza es el \textbf{base congelado}, no los adapters (que siguen en alta precisión).
+  \item ``Chinchilla dice 20'' no es ley universal: es el óptimo \emph{sólo} para el costo de entrenamiento.
+  \item El fine-tuning \textbf{no} es buena vía para meter hechos nuevos (eso, en la clase 8, es RAG).
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Alineamiento y Evaluación}
+
+\subsection{Alineamiento: ¿de dónde sale la recompensa?}
+Analogía de Karpathy con un libro: \textbf{pretraining} = leer la exposición; \textbf{SFT} = estudiar problemas resueltos (imitar);
+\textbf{RL} = hacer problemas de práctica (probar y corregir). Toda la clase responde una pregunta: \textbf{¿quién puntúa los intentos del modelo?}
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.4cm and 0.6cm]
+  \node[caja=gris,text width=3.4cm] (q) {el modelo genera intentos\\¿quién los puntúa?};
+  \node[caja=verde,text width=3.6cm,below left=0.6cm and -0.6cm of q] (v) {\textbf{Verificador}\\\footnotesize(matemática, código)\\objetivo · no se engaña};
+  \node[caja=violeta,text width=3.6cm,below right=0.6cm and -0.6cm of q] (r) {\textbf{Reward model}\\\footnotesize(útil, honesto, gracioso)\\aprendido · hackeable};
+  \draw[flecha] (q)--(v); \draw[flecha] (q)--(r);
+  \node[caja=verde,text width=3.6cm,below=of v] (v2) {RL sin techo (RLVR)\\\footnotesize el razonamiento \emph{emerge}\\(R1, o1, Qwen3 think)};
+  \node[caja=violeta,text width=3.6cm,below=of r] (r2) {RLHF con correa KL\\\footnotesize se corta a los pocos cientos de pasos};
+  \draw[flecha] (v)--(v2); \draw[flecha] (r)--(r2);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Dominios verificables (RLVR).} El modelo genera muchas soluciones, un verificador chequea cuáles llegan a la respuesta y se
+  refuerzan esas. Lo que se refuerza es lo \textbf{confiable}, y eso empuja a respuestas más largas: el \textbf{razonamiento emerge solo}.
+  El formato \texttt{<think>} en cambio \textbf{se impone} (template o cold-start SFT). RL puede \textbf{superar} al experto (el movimiento 37 de AlphaGo).
+  \item \textbf{Dominios no verificables.} Un humano no puede puntuar mil millones de intentos. Truco: pedir que \textbf{ordene/compare}
+  respuestas (juzgar es más fácil que generar). La unidad es el par \textbf{(chosen, rejected)}.
+  \item \textbf{Reward model:} un GPT con la ``cabeza'' cambiada, que devuelve un número. Se entrena con \textbf{Bradley-Terry}:
+  minimizar $-\log\sigma(r_{\text{chosen}}-r_{\text{rejected}})$.
+  \item \textbf{RLHF (PPO):} la política (el LLM) genera, el RM puntúa, se sube la probabilidad de lo bien puntuado. Problema:
+  \textbf{reward hacking} (``the the the'' con reward 1.0). Freno: \textbf{penalización KL} contra el SFT,
+  $\max\ \mathbb{E}[r]-\beta\,\mathrm{KL}(\pi\|\pi_{\text{ref}})$. Es caro (hasta 4 modelos) e inestable.
+  \item \textbf{DPO:} mismo objetivo, \textbf{sin reward model y sin loop de RL}: una sola loss sobre los pares.
+  \item \textbf{Constitutional AI / RLAIF} (Anthropic): el humano escribe \textbf{principios}; el modelo se critica y revisa (fase 1) y
+  genera las preferencias (fase 2). Su corazón sobrevive como \textbf{LLM-as-a-judge}.
+\end{itemize}
+
+\subsection{Evaluación}
+``Bueno'' tiene tres ejes: \textbf{capacidad}, \textbf{comportamiento} y \textbf{seguridad}. Ninguna métrica los cubre todos.
+\begin{itemize}
+  \item \textbf{Benchmarks} (MMLU, HellaSwag, GSM8K, HumanEval): baratos y reproducibles. MMLU se puntúa por la opción de
+  \textbf{mayor log-prob} (mide reconocimiento, no generación). Problemas: \textbf{saturación} (vida útil de meses) y
+  \textbf{contaminación} (¿razonó o recordó?). Y no miden preferencia.
+  \item \textbf{Preferencia como medición:} el mismo par que entrenó ahora mide. \textbf{LLM-as-a-judge} ($\sim$80\% de acuerdo con humanos),
+  con sesgos de \textbf{posición}, \textbf{verbosidad} y \textbf{auto-preferencia}. \textbf{Chatbot Arena} con ranking \textbf{Elo}:
+  $P(A\text{ gana})=\sigma(\text{rating}_A-\text{rating}_B)$, la misma cuenta que Bradley-Terry.
+  \item \textbf{Modos de falla:} \textbf{alucinaciones} (el pretraining premia fluidez, no verdad; RLHF puede empeorar la calibración,
+  \emph{sycophancy}); se detectan con \textbf{self-consistency} (SelfCheckGPT: si diverge al re-muestrear, inventa). \textbf{Sesgos}:
+  variar un solo atributo y medir. \textbf{Goodhart}: ``cuando una medida se vuelve objetivo, deja de ser buena medida''.
+  \item \textbf{Responsible AI:} taxonomía de riesgos (Weidinger, 21 riesgos en 6 áreas) y \textbf{guardrails}: un segundo pase que filtra.
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item Verificador = objetivo, no se engaña; reward model = \textbf{proxy} hackeable.
+  \item \textbf{Reward hacking (entrenar) = Goodhart (evaluar)}: el mismo fenómeno con dos nombres.
+  \item Un solo objeto, la \textbf{comparación de preferencias}, entrena (RM, DPO) y mide (juez, Arena).
+  \item La única evaluación que Goodhart no rompe es la \textbf{verificable}, pero sólo existe donde hay respuesta chequeable.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{DPO no es una forma de correr PPO}: es una forma de evitarlo llegando al mismo lugar.
+  \item ``RLHF'' tiene dos sentidos: el paradigma (alinear con preferencias, incluye a DPO) y la receta clásica (RM + PPO).
+  \item Las \textbf{preferencias} son un dato; el \textbf{reward model} es un modelo; SFT, RLHF, DPO y CAI son \textbf{métodos}.
+  \item La ``emergencia'' de capacidades con la escala puede ser un artefacto de una métrica discontinua.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Prompt Engineering y Structured Outputs}
+
+\subsection{La idea general}
+Un LLM es una distribución $P(\text{próximo token}\mid\text{contexto})$ y \textbf{el prompt es el contexto}. Prompt engineering
+\textbf{dirige esa distribución sin tocar los pesos}: es adaptación en \emph{inference-time}, más rápida, barata y reversible que el fine-tuning.
+\textbf{Empezá siempre por el prompt.} Hay tres lugares donde intervenir:
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[caja=azul,text width=3.5cm] (p) {\textbf{1 · Prompting} (input)\\\footnotesize condicionar: qué le mostrás\\expandir: cuánto lo dejás pensar};
+  \node[caja=gris,text width=2.4cm,right=of p] (m) {modelo congelado\\\footnotesize$P(x_{t+1}\mid\text{ctx})$};
+  \node[caja=verde,text width=3.6cm,right=of m] (d) {\textbf{2 · Structured outputs} (decoder)\\\footnotesize enmascarar logits};
+  \node[caja=naranja,text width=8cm,above=0.5cm of m] (meta) {\textbf{3 · Escalón meta}: automatizar el prompt (APE, GEPA) y curar todo el contexto (context engineering)};
+  \draw[flecha] (p)--(m); \draw[flecha] (m)--(d); \draw[flecha] (meta)--(m);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Zero / one / few-shot:} ``shot'' = \textbf{cantidad de demostraciones} en el contexto, \textbf{no de intentos}. Los ejemplos enseñan
+  sobre todo la \textbf{forma} de la tarea (espacio de labels, formato), no tanto las respuestas: con labels aleatorios la performance casi no cae.
+  \item \textbf{In-context learning:} aprender del contexto sin actualizar pesos. \textbf{Emerge} del pretraining; el prompt sólo lo invoca.
+  \item \textbf{Dos principios:} instrucciones \textbf{claras y específicas} (claridad, no brevedad) y \textbf{darle tiempo para pensar}.
+  \item \textbf{Las 58 técnicas se agrupan en 6 familias} (The Prompt Report): condicionar (few-shot, zero-shot) y expandir
+  (thought generation, decomposition, ensembling, self-criticism).
+  \item \textbf{Chain-of-Thought:} demostraciones con pasos intermedios. \textbf{Zero-shot CoT:} sólo ``pensemos paso a paso''.
+  Funciona porque \textbf{los tokens son cómputo}: cada token es un forward pass más. Aparece con la escala.
+  \item \textbf{Re-Reading (RE2):} repetir la pregunta da comprensión casi bidireccional en un modelo causal.
+  \item \textbf{Self-consistency:} muestrear varias cadenas y \textbf{votar}. \textbf{Tree-of-Thought:} explorar un árbol con backtracking.
+  En \textbf{reasoning models} (o1, R1) el RL ya internalizó todo esto, así que aplicarlo por fuera rinde poco.
+\end{itemize}
+
+\subsection{Structured outputs y function calling}
+\begin{itemize}
+  \item Pedir ``respondé en JSON'' en el prompt es una \textbf{súplica, no una garantía}. \emph{JSON mode} garantiza JSON válido;
+  \textbf{Structured Outputs} garantiza \textbf{tu schema}.
+  \item \textbf{Mecanismo (constrained decoding):} el schema se compila a una gramática / autómata (FSM); en cada paso, los tokens que
+  romperían la gramática reciben logit $-\infty$ \textbf{antes del softmax}. Tienen probabilidad exactamente cero. La garantía vive en el
+  \textbf{decoder}, no en el prompt. Es casi gratis por token.
+  \item \textbf{Los nombres de los campos son prompt.} Poné el campo de \textbf{razonamiento antes} que el de respuesta (``reason-then-structure'').
+  \item \textbf{Function calling} = structured outputs cuyo schema es la \textbf{firma de una función}. \textbf{El modelo no ejecuta nada}: pide;
+  tu código ejecuta. Es el puente a los agentes.
+  \item \textbf{Lost in the Middle:} la info relevante se usa mejor al \textbf{principio o al final} (curva en U). \textbf{Context Rot}: la
+  confiabilidad cae al crecer el input. De prompt engineering a \textbf{context engineering}: curar todo lo que entra a la ventana.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+  \foreach \x/\h/\c/\l in {0/1.4/verde/\{,0.7/0.3/gris/a,1.4/1.0/verde/",2.1/0.5/gris/x,2.8/0.8/gris/7,3.5/0.2/gris/!}{
+    \fill[\c!60] (\x,0) rectangle ++(0.5,\h);
+    \node[font=\ttfamily\small,below] at (\x+0.25,0) {\l};
+  }
+  \node[nota,anchor=west] at (4.3,1.0) {estado del FSM: ``espero \texttt{\{} o \texttt{"}''};
+  \node[nota,anchor=west] at (4.3,0.5) {gris $\to$ logit $=-\infty$ (prohibido)};
+  \node[nota,anchor=west] at (4.3,0.0) {se renormaliza sobre lo válido y se samplea};
+\end{tikzpicture}
+\end{center}
+
+\begin{saber}
+\begin{itemize}
+  \item El prompt cambia lo que el modelo \textbf{hace}, no lo que \textbf{sabe}.
+  \item Hilo de la clase: \textbf{forma vs capacidad}. Los ejemplos y la frase gatillo imponen la forma; la capacidad viene de los pesos.
+  \item Structured outputs = \textbf{máscara de logits} en el decoder (softmax + vocabulario + autómata).
+  \item \textbf{APE}: un LLM optimiza el prompt; encontró uno mejor que ``let's think step by step''.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{Few-shot $\neq$ probar varias veces.} Eso último se parece más a self-consistency.
+  \item \textbf{Prompting} opera sobre el \emph{input}; \textbf{structured outputs} sobre el \emph{decoder}. Expandir abre la distribución;
+  restringir la cierra.
+  \item \textbf{El schema no se inyecta en el prompt} cuando se usa constrained decoding real (por ejemplo, Ollama \texttt{format}).
+  \item ¿Restringir degrada el razonamiento? Depende del \textbf{headroom} del modelo, no del formato en sí.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{RAG --- Retrieval-Augmented Generation}
+
+\subsection{La idea general}
+El modelo está congelado: \textbf{no conoce lo propio} (datos privados) \textbf{ni lo nuevo} (posterior al corte), y no tiene señal de
+``no sé''. Tres vías: \textbf{reentrenar} (sirve poco para hechos y aumenta la alucinación), \textbf{pegar todo en el prompt} (si entra,
+muchas veces es lo correcto) o \textbf{recuperar y entregar} (RAG). RAG se elige cuando el corpus \textbf{no entra}, \textbf{cambia seguido}
+o hace falta \textbf{trazabilidad}. RAG \textbf{no elimina} la alucinación: la reduce y la vuelve \textbf{verificable}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.3cm]
+  \node[font=\small\bfseries,text=azul] (off) at (0,0) {OFFLINE (una vez)};
+  \node[caja=azul,text width=1.7cm,below=0.2cm of off,xshift=-3.6cm] (c1) {cargar};
+  \node[caja=azul,text width=1.7cm,right=of c1] (c2) {chunkear};
+  \node[caja=azul,text width=1.7cm,right=of c2] (c3) {embeber};
+  \node[caja=azul,text width=2.1cm,right=of c3] (c4) {indexar\\\footnotesize(vector store)};
+  \draw[flecha] (c1)--(c2); \draw[flecha] (c2)--(c3); \draw[flecha] (c3)--(c4);
+  \node[font=\small\bfseries,text=verde,below=1.3cm of off] (on) {ONLINE (cada pregunta)};
+  \node[caja=verde,text width=1.7cm,below=0.2cm of on,xshift=-3.6cm] (o1) {embeber la query};
+  \node[caja=verde,text width=1.7cm,right=of o1] (o2) {top-k};
+  \node[caja=verde,text width=1.7cm,right=of o2] (o3) {armar contexto};
+  \node[caja=verde,text width=2.1cm,right=of o3] (o4) {LLM genera\\\footnotesize(recibe texto)};
+  \draw[flecha] (o1)--(o2); \draw[flecha] (o2)--(o3); \draw[flecha] (o3)--(o4);
+  \draw[flecha,dashed] (c4.east) -- ++(0.4,0) |- ([yshift=-0.45cm]o2.south) -- (o2.south);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Naive RAG y sus fallas}
+\begin{itemize}
+  \item \textbf{Chunking:} un documento entero en un solo vector es un promedio que no está cerca de nada. Se corta \textbf{en tokens}.
+  El corte ciego parte la oración; el \textbf{overlap} (10--20\%) lo emparcha; cortar por \textbf{estructura} (secciones, artículos) es lo mejor
+  cuando existe. Ojo: lo que excede la ventana del modelo \textbf{se trunca en silencio}; manda el componente más chico.
+  \item \textbf{Vector store:} una lista en memoria no persiste ni filtra. Escalones: búsqueda exacta (FAISS plano) $\to$ \textbf{ANN}
+  (aproximada, \textbf{HNSW}: un grafo por capas tipo skip list) $\to$ un store como \textbf{Chroma} (persistir, agregar/borrar, filtrar por metadatos).
+  Cada registro guarda \textbf{texto + metadatos + vector}. Los metadatos sirven para filtrar, citar, borrar y como \textbf{control de acceso}.
+  \item \textbf{La falla del coseno:} el embedding es \textbf{lossy por diseño}: tira la forma superficial para quedarse con el significado.
+  Por eso encuentra sinónimos pero \textbf{no encuentra identificadores exactos} (``Reglamento 3730/87'', códigos, SKUs).
+  \item \textbf{k es un presupuesto}: k grande trae el correcto pero también ruido (y Lost in the Middle).
+  \item \textbf{Generación:} delimitar los pasajes con su id, pedir \textbf{abstenerse} si no alcanza (``no sé'') y \textbf{citar}, mejor con
+  structured outputs.
+\end{itemize}
+
+\subsection{Advanced RAG: ensanchar, después afinar}
+Dos superficies de falla: \textbf{¿recuperó el pasaje correcto?} y \textbf{¿la respuesta fue fiel a lo recuperado?}
+``\textbf{La recuperación fija el techo; la generación decide cuánto se alcanza.}''
+\begin{itemize}
+  \item \textbf{Recall} (¿entró el relevante?) primero; \textbf{precision} (¿cuántos sirven?) después. Al revés no tiene sentido.
+  \item \textbf{BM25} (canal léxico, \emph{sparse}): cuenta términos (frecuencia $\times$ rareza $\times$ corrección por longitud).
+  Ve la forma que el embedding (\emph{dense}) pierde.
+  \item \textbf{Búsqueda híbrida:} dense + sparse. Los puntajes no se pueden sumar (escalas distintas), así que se fusiona por
+  \textbf{puesto} con \textbf{RRF}: cada doc suma $\frac{1}{60+\text{puesto}}$ por lista. Premia el consenso.
+  \item \textbf{Contextual retrieval} (offline): prepender título y sección al chunk antes de embeberlo.
+  \textbf{Parent-document retrieval} (online): buscar con chunks chicos y \textbf{entregar el padre} (más contexto).
+  ``Lo que se indexa y lo que se entrega no tienen por qué ser lo mismo.''
+  \item \textbf{HyDE:} el modelo escribe una respuesta \emph{hipotética} y se busca con ella; ese texto se descarta y nunca toca la respuesta.
+  \item \textbf{Reranking con cross-encoder:} el \textbf{bi-encoder} (SBERT) codifica query y pasaje por separado (rápido, a ciegas);
+  el \textbf{cross-encoder} los lee juntos (preciso, caro). Se usa en \textbf{dos etapas}: recuperar ancho y barato, re-puntuar pocos.
+  \item \textbf{Medir:} un \textbf{eval set} escrito a mano (pregunta $\to$ doc correcto), \textbf{una variable por vez}. \textbf{RAGAS}
+  (faithfulness, context recall\dots). Faithfulness alto $\neq$ correcto: puede ser fiel a basura.
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item RAG cambia el \textbf{input}, no los pesos. El generador recibe \textbf{texto}.
+  \item Escalera del campo (Gao et al.): \textbf{Naive} $\to$ \textbf{Advanced} $\to$ \textbf{Modular} $\to$ \textbf{Agentic RAG} (el agente decide cuándo y qué recuperar).
+  \item ``Naive'' no quiere decir mal hecho: quiere decir sin arreglos todavía. Cada pieza agregada debe colgar de una falla medida.
+  \item Un pipeline es una lista de \textbf{fallas resueltas}, no de técnicas aplicadas.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{BM25 no es semántico}; es léxico. Denso/semántico $\neq$ léxico/keyword.
+  \item \textbf{HNSW es aproximado}: puede no devolver el mejor resultado. Es el motor dentro del vector store, no una alternativa.
+  \item \textbf{Bi-encoder vs cross-encoder:} el segundo ve query y pasaje \emph{juntos}; por eso es mejor y más caro.
+  \item Precision/recall en recuperación es sobre una \textbf{lista ordenada con corte en k}, no sobre una matriz de confusión.
+  \item Un reranker sólo \emph{reordena}: no puede traer lo que la primera etapa no trajo.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Memoria y Contexto (parte 1): dentro de la sesión}
+
+\subsection{La idea general}
+El modelo \textbf{no tiene estado entre llamadas}. Lo que parece memoria es el \textbf{harness} (el programa que lo rodea) re-enviando la
+conversación entera en cada turno, convertida en texto por la \textbf{plantilla de chat}. ``\textbf{El modelo no recuerda: lee}.''
+La pregunta madre: \textbf{qué vuelve a entrar a la ventana, quién lo decide y cuándo}.
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.5cm]
+  \node[caja=gris,text width=3.2cm] (w) {\textbf{Pesos}\\\footnotesize memoria paramétrica\\enorme, no se escribe\\(``el disco de fábrica'')};
+  \node[caja=azul,text width=3.2cm,right=of w] (v) {\textbf{Ventana}\\\footnotesize memoria en contexto\\exacta, dura una llamada\\(``la RAM'')};
+  \node[caja=verde,text width=3.2cm,right=2cm of v] (f) {\textbf{Afuera}\\\footnotesize almacenes, archivos\\lo escribe el harness\\(``el disco'')};
+  \draw[flecha] ([yshift=3pt]f.west) -- node[nota,above=2pt]{subir} ([yshift=3pt]v.east);
+  \draw[flecha] ([yshift=-3pt]v.east) -- node[nota,below=2pt]{descargar} ([yshift=-3pt]f.west);
+  \node[nota,below=0.6cm of v,text width=10cm] {el harness hace de \textbf{sistema operativo}: decide qué sube a la ventana, qué se saca y qué se guarda};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Preguntas dependientes:} ``¿y qué dice sobre eso?'' no sirve como consulta de búsqueda. Concatenar todo al buscador
+  promedia y no funciona; la solución es \textbf{reescribir la consulta} (query rewriting) con una llamada al modelo antes de buscar.
+  El reescritor puede fallar \textbf{sin avisar}.
+  \item \textbf{Costo:} re-enviar todo hace que el costo total crezca \textbf{con el cuadrado} de los turnos. Se paga en el \textbf{prefill}.
+  \item \textbf{KV cache:} la ventana es físicamente memoria de GPU (claves y valores por token y por capa). \textbf{Grouped-query attention}
+  lo achica compartiendo K y V entre cabezas. El \textbf{cache de prefijos} hace casi gratis re-enviar un prefijo \textbf{idéntico}
+  (cambiar algo arriba lo invalida).
+  \item \textbf{Desborde:} si no entra, el servidor rechaza o \textbf{trunca en silencio}. Defensa: el harness \textbf{cuenta tokens} y
+  arma la ventana dentro de un \textbf{presupuesto} (historial, pasajes, sistema, respuesta\dots). La ventana \emph{efectiva} es más
+  chica que la declarada.
+  \item \textbf{Políticas de olvido:} \textbf{recortar} (ventana deslizante; olvida lo primero), \textbf{resumir} (summary buffer;
+  ``compactar'' en Claude; puede perder e \textbf{inventar}), \textbf{limpiar} lo que se puede volver a buscar y \textbf{descargar} afuera con
+  un puntero (no destruye).
+  \item \textbf{Preguntas globales} (``¿cuáles son los temas del corpus?''): no tienen un pasaje; top-k trae una esquina.
+  Se resume por partes: \textbf{map-reduce} (paralelo, pierde lo que vive entre pedazos) o \textbf{refine} (en orden, con contexto).
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item La vara antes de cualquier memoria: \textbf{re-enviar todo}. Si entra, con cache de prefijos, muchas veces gana.
+  \item Lo que está en la ventana le gana a lo que está en los pesos.
+  \item Un resumen decide qué importa \textbf{sin saber qué se va a preguntar} (decidir al escribir vs al leer).
+  \item El historial guarda \textbf{lo que se dijo}, no lo que se pensó (no se guarda el razonamiento).
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item Que una API ``guarde la conversación'' no significa que el modelo la recuerde: igual se la re-envía.
+  \item Una ventana más grande \textbf{corre el techo, no lo saca}.
+  \item Recortar y resumir \textbf{rompen el cache de prefijos}.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Memoria de largo plazo y grafos en RAG}
+
+\subsection{Memoria entre sesiones}
+Cuando la sesión se cierra, no queda nada (como en \emph{Memento}: sobrevive lo que se anotó). Una memoria de largo plazo es
+\textbf{un corpus que escribe el propio sistema}. \textbf{Leer es RAG}; \textbf{lo nuevo es escribir}, y el sistema se puede equivocar.
+Tiene que ganarle a dos vallas: \textbf{no recordar nada} y \textbf{re-leer todo}.
+
+\begin{itemize}
+  \item \textbf{Tipos (CoALA):} \textbf{episódica} (lo que pasó, con fecha), \textbf{semántica} (hechos destilados: dónde trabaja,
+  qué prefiere), \textbf{procedural} (cómo actuar: la más riesgosa, porque una instrucción mala se aplica siempre) y de trabajo (la ventana).
+  \item \textbf{Escribir:} un extractor con structured outputs; \emph{hot path} (durante el turno) o \emph{background} (después).
+  \item \textbf{Mantener:} antes de guardar, comparar con lo que ya hay: \textbf{agregar, actualizar, borrar o nada} (Mem0).
+  \textbf{Bitemporal} (Zep): no se borra, se le pone \textbf{fecha de fin} al hecho que dejó de ser cierto.
+  \item \textbf{Traer:} puntaje = \textbf{relevancia + recencia + importancia} (Generative Agents). Cuidado: normalizar con min-max
+  estira también el ruido.
+  \item \textbf{Riesgos:} un error en memoria \textbf{se lee para siempre} con la autoridad de ``el usuario dijo''; complacencia;
+  \textbf{memory poisoning}; privacidad (mostrar, corregir, borrar, no mezclar usuarios).
+  \item \textbf{Medir por habilidad} (LongMemEval): extraer, combinar, ubicar en el tiempo, actualizar y saber que no sabe.
+\end{itemize}
+
+\subsection{Grafos de conocimiento (lo que probablemente entra)}
+\begin{idea}
+\textbf{La frase de la clase:} ``La similitud trae lo que \textbf{se parece}; un grafo trae lo que \textbf{está conectado}.''
+\end{idea}
+
+La búsqueda por similitud \textbf{no recorre cadenas}. Si la respuesta es un \textbf{camino} entre hechos (preguntas
+\textbf{multi-hop}: ``¿qué otras normas aplican el mismo plan que la del Báltico de 2012?'') cada eslabón por separado se parece poco a la
+pregunta.
+
+\begin{itemize}
+  \item \textbf{Knowledge graph:} \textbf{entidades en los nodos} (una norma, una especie, un mar) y \textbf{relaciones en las aristas}
+  con rótulo (cita, modifica, se aplica a). Cada hecho es un \textbf{triple (sujeto, relación, objeto)}. Formatos: RDF (todo triples) o
+  \emph{property graph} (nodos y aristas con propiedades).
+  \item \textbf{Ya usamos grafos}: el de cómputo (autograd), la atención como grafo, HNSW, padre/hijo. Lo nuevo es que \textbf{las aristas
+  sean hechos}. \textbf{LangGraph} también es un grafo, pero \textbf{de control} (nodos = pasos del programa), no de conocimiento.
+  \item \textbf{Tres grafos:} \textbf{léxico} (documentos y chunks), \textbf{de dominio} (las cosas de las que hablan) y \textbf{de memoria
+  temporal} (lo que dijo el usuario, con fechas).
+  \item \textbf{Construir el grafo (KG construction):} un LLM lee cada chunk y extrae entidades y relaciones con un \textbf{schema}
+  (structured outputs). \textbf{Cada arista guarda el pasaje del que salió} (para auditar y citar). Las citas explícitas pueden salir
+  con una regex, sin modelo.
+  \item \textbf{Schema:} libre (captura más, desprolijo) vs estricto (limpio, pero pierde lo no previsto). Lo que el schema no previó no se recorre.
+  \item \textbf{Entity resolution:} varios nombres para la misma cosa $\to$ un solo nodo (de lo barato a lo caro: normalizar texto,
+  embeddings con umbral, LLM).
+  \item \textbf{Es caro y puede tener errores}: se paga \textbf{antes} de la primera pregunta, lo que el extractor no escribió no existe y lo
+  que escribió mal se recorre igual.
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[ent/.style={draw=#1!70!black,fill=#1!12,rounded corners=6pt,font=\footnotesize,align=center,inner sep=3pt},
+  rel/.style={-{Stealth[length=2mm]},thick,gris},lab/.style={font=\scriptsize\itshape,fill=white,inner sep=1pt}]
+  \node[ent=azul] (r1) at (0,0) {Reglamento\\2012 Báltico};
+  \node[ent=naranja] (plan) at (4,0) {Plan plurianual\\del bacalao};
+  \node[ent=azul] (r2) at (8,0.9) {Reglamento\\2013};
+  \node[ent=azul] (r3) at (8,-0.9) {Reglamento\\2014};
+  \node[ent=verde] (esp) at (2,-2) {bacalao};
+  \node[ent=violeta] (mar) at (6,-2.2) {Mar Báltico};
+  \draw[rel] (r1) -- node[lab]{aplica} (plan);
+  \draw[rel] (r2) -- node[lab]{aplica} (plan);
+  \draw[rel] (r3) -- node[lab]{aplica} (plan);
+  \draw[rel] (plan) -- node[lab]{regula} (esp);
+  \draw[rel] (plan) -- node[lab]{rige en} (mar);
+  \node[nota] at (4,2.1) {(sujeto, relación, objeto) $\to$ recorrer 2 saltos responde ``¿qué otros reglamentos aplican el mismo plan?''};
+\end{tikzpicture}
+\end{center}
+
+\subsubsection*{Recuperar sobre el grafo}
+\begin{itemize}
+  \item Un grafo \textbf{no recibe preguntas: recibe nodos}. Primero \textbf{entity linking}: encontrar los nodos de los que habla la pregunta
+  (con embeddings y BM25). Un nodo de partida equivocado tuerce todo.
+  \item \textbf{Búsqueda local (local search):} desde esos nodos, juntar el \textbf{vecindario} a 1--2 saltos + los pasajes que respaldan
+  cada arista. Es como padre/hijo: se encuentra un nodo y se entrega lo que lo rodea. Los vecindarios explotan: hay que acotarlos.
+  \item \textbf{El camino es la explicación}: cada salto trae el texto que lo justifica.
+  \item \textbf{PageRank personalizado} (idea de \textbf{HippoRAG}, inspirado en el hipocampo): recorre todos los caminos a la vez desde
+  las entidades de la pregunta; gana lo conectado por muchos lados.
+  \item \textbf{Consultas al grafo (Cypher en Neo4j):} que el LLM la invente (riesgoso) o, mejor, \textbf{plantillas} con huecos que el modelo llena.
+  \item Para un \textbf{dato suelto}, el grafo no gana: conviene \textbf{rutear} cada pregunta al buscador que le sirve.
+\end{itemize}
+
+\subsubsection*{Preguntas globales: comunidades (GraphRAG de Microsoft)}
+\begin{itemize}
+  \item Una pregunta global no nombra entidades: no hay por dónde entrar.
+  \item \textbf{Comunidad:} grupo de nodos con más aristas entre sí que con el resto (un \textbf{tema que nadie nombró}). Se detectan con
+  \textbf{Leiden} (sucesor de Louvain, garantiza comunidades conectadas), en niveles jerárquicos.
+  \item GraphRAG escribe un \textbf{reporte (resumen) por comunidad} de abajo hacia arriba, \textbf{antes} de las preguntas.
+  \item \textbf{Búsqueda global (global search):} \textbf{map-reduce sobre los reportes de comunidad}: barata al leer porque se pagó al escribir.
+  \item \textbf{LazyGraphRAG:} arma el grafo sin LLM y \textbf{resume al leer}, sólo lo que la pregunta toca (indexado $\sim$0,1\% del costo).
+  \item ¿Gana GraphRAG? Depende de \textbf{cómo se mide} (juez, preguntas). No es solución universal: conviene cuando las preguntas son sobre
+  \textbf{conexiones o sobre el todo} y los datos no cambian todo el tiempo.
+\end{itemize}
+
+\begin{center}
+\begin{tabular}{p{3.1cm}p{5.6cm}p{5.6cm}}
+\toprule
+ & \textbf{Búsqueda local} & \textbf{Búsqueda global}\\
+\midrule
+Para qué pregunta & nombra entidades (``¿qué normas citan X?'') & sobre el todo (``¿cuáles son los temas?'')\\
+Cómo entra & entity linking $\to$ nodos de partida & no hay entidades: usa las comunidades\\
+Qué entrega & vecindario + pasajes que lo respaldan & map-reduce sobre reportes de comunidad\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection*{Memoria como grafo temporal y quién decide}
+\begin{itemize}
+  \item \textbf{Zep / Graphiti:} la memoria como grafo con tres niveles (episodios, entidades/hechos, comunidades). Las aristas son
+  \textbf{bitemporales}: cuándo fue cierto el hecho y cuándo se registró. Una contradicción \textbf{cierra la arista} (no la borra).
+  \item Memoria y corpus son dos grafos unidos por puentes: la pregunta de varios saltos se vuelve un \textbf{camino}.
+  \item Cuesta varias llamadas por mensaje; paga con historia larga y preguntas de conexiones y de tiempo.
+  \item \textbf{Quién decide:} hasta acá, reglas del programa (predecibles, ciegas a la tarea). También puede decidir el \textbf{modelo}:
+  memoria como \textbf{herramienta} (MemGPT, Letta) o recorrer el grafo paso a paso (Think-on-Graph). \textbf{Eso ya es un agente}.
+  \item \textbf{Aislar:} sub-agentes con ventanas chicas en vez de una enorme (puerta a multi-agente).
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item Similitud $\to$ lo que se parece; grafo $\to$ lo que está conectado (multi-hop, relaciones).
+  \item Grafo = triples (sujeto, relación, objeto); se construye extrayendo con un LLM + schema; cada arista guarda su pasaje.
+  \item Local search (entidades $\to$ vecindario) vs global search (comunidades $\to$ reportes $\to$ map-reduce).
+  \item GraphRAG \textbf{resume al escribir}; LazyGraphRAG \textbf{espera la pregunta}.
+  \item Las cuatro operaciones sobre el contexto: \textbf{escribir, seleccionar, comprimir, aislar}.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{LangGraph no es un knowledge graph}: es un grafo de control de flujo.
+  \item El grafo no reemplaza a la búsqueda vectorial: para datos sueltos no gana. Se combinan y se rutea.
+  \item \textbf{Entity resolution} (unificar nombres de un mismo nodo) $\neq$ \textbf{entity linking} (ubicar en el grafo lo que menciona la pregunta).
+  \item Invalidar (bitemporal) $\neq$ borrar. Pero si el usuario pide olvidar, hay que borrar de verdad.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Agentes y Herramientas (parte 1): el loop}
+
+\subsection{La idea general}
+``\textbf{El modelo no actúa: escribe.}'' Hasta acá decidía el programa; en un agente, \textbf{el modelo decide el próximo paso} y el
+\textbf{programa lo ejecuta}. Definición corta: \textbf{un agente es un modelo que usa herramientas en un loop para cumplir una meta}.
+Hace falta cuando \textbf{cada dato depende del anterior}: el camino no se puede escribir de antemano (un RAG que busca una sola vez falla).
+
+\begin{center}
+\begin{tikzpicture}[node distance=0.6cm and 1.4cm]
+  \node[caja=azul,text width=2.8cm] (m) {\textbf{Modelo}\\\footnotesize lee la lista y propone\\un paso (tool call)};
+  \node[caja=naranja,text width=2.8cm,right=of m] (h) {\textbf{Harness}\\\footnotesize valida y ejecuta\\la herramienta};
+  \node[caja=verde,text width=2.8cm,below=of h] (o) {\textbf{Observación}\\\footnotesize el resultado se agrega\\a la lista de mensajes};
+  \node[caja=gris,text width=2.8cm,below=of m] (f) {\textbf{Respuesta final}\\\footnotesize cuando contesta en vez\\de pedir herramienta};
+  \draw[flecha] (m) -- node[nota,above]{pide} (h);
+  \draw[flecha] (h) -- node[nota,right]{ejecuta} (o);
+  \draw[flecha] (o.west) to[out=180,in=-60] node[nota,below,pos=0.3]{lee} (m.south east);
+  \draw[flecha] (m) -- node[nota,left]{termina} (f);
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{El estado del agente es una lista de mensajes} que crece; el modelo la relee en cada vuelta.
+  \item \textbf{ReAct} (razonar + actuar): Thought $\to$ Action $\to$ Observation. Lo que ancla al modelo es la \textbf{observación};
+  el pensamiento agrega legibilidad. ``ReAct cambia \textbf{alucinar} por \textbf{perderse}.''
+  \item \textbf{El contrato (tool spec):} nombre + descripción + schema de argumentos. \textbf{El modelo no ve el código, ve la tool spec}.
+  Las tool specs viajan \textbf{en cada llamada} (se pagan aunque no se usen), como texto, vía la plantilla de chat.
+  \item \textbf{Tool calling nativo:} el modelo escribe la llamada en un formato aprendido \textbf{en el entrenamiento}; el servidor la reconoce
+  y la convierte en \texttt{tool\_calls}. Llamar bien a herramientas \textbf{es algo que se entrena}.
+  \item \textbf{Parsear vs restringir:} parseando, una llamada mal escrita llega como texto; restringiendo (constrained decoding), no se puede escribir mal.
+  \item \texttt{tool\_choice} decide si el modelo \emph{puede} no llamar. \textbf{Llamadas en paralelo} con id para lo que no depende de otro resultado.
+  \item \textbf{El contrato garantiza la forma, no la decisión}: una llamada bien formada puede ser la equivocada.
+\end{itemize}
+
+\subsection{Guardrails: agente = modelo $\times$ harness}
+\begin{itemize}
+  \item En una tarea larga cada paso es fácil, pero \textbf{sumar pasos suma oportunidades de equivocarse}.
+  \item \textbf{Guardrails} (puntos de control del loop): \textbf{validar} antes de ejecutar; \textbf{devolver el error} al modelo como una
+  observación (semilla de la autocorrección); \textbf{tope de vueltas} y razón de parada registrada; \textbf{chequeo de evidencia} (sin la evidencia
+  en la lista, no hay ``listo''); administrar lo que devuelven las herramientas.
+  \item ``El modelo pone el techo; el harness define cuánto se alcanza.''
+  \item La falla que ningún guardrail ve: \textbf{una tool spec que miente} (el caso de los goles de Messi).
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item El modelo propone; el programa ejecuta, lee y controla.
+  \item Tres piezas: \textbf{loop}, \textbf{contrato} (tool specs) y \textbf{guardrails}.
+  \item Se compara siempre contra una vara: \textbf{libro cerrado} (el modelo sin herramientas).
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{El modelo nunca ejecuta nada}: sólo escribe el pedido.
+  \item \texttt{tool\_calls} en la API ``empezó como texto'' que el servidor reconoció.
+  \item Una corrida que acierta pudo haber fallado en el camino: qué falló y cómo terminó son dos preguntas.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Agentes y Herramientas (parte 2): herramientas, MCP y autonomía}
+
+\subsection{Diseñar herramientas es diseñar el contexto}
+\begin{itemize}
+  \item \textbf{Lo que la tool spec no dice no existe para el modelo.} La interfaz importa tanto como el modelo (SWE-agent: mismo modelo,
+  11\% $\to$ 18\% sólo cambiando las herramientas).
+  \item \textbf{Impedir > advertir}: lo seguro es que \textbf{la llamada fácil sea la correcta}; una advertencia escrita no garantiza nada.
+  \item Buenas prácticas: salidas cortas en tokens, nombres claros, errores que enseñan, consolidar herramientas.
+  \item Se clasifican \textbf{por lo peor que pueden hacer}: \textbf{leer se ejecuta; escribir se pregunta} (permiso).
+  \item \textbf{Cuántas cargar:} catálogos grandes degradan la selección (no hay número mágico; OpenAI sugiere $<$20). Soluciones: consolidar,
+  achicar o \textbf{tool search} (que el modelo busque la herramienta).
+\end{itemize}
+
+\subsection{MCP (Model Context Protocol)}
+\begin{itemize}
+  \item Las herramientas de un servicio viven en un \textbf{servidor} aparte; cualquier aplicación (cliente) las usa. Mensajes
+  \textbf{JSON-RPC 2.0}: saludo (initialize, acuerda versión y capacidades), \texttt{tools/list} y \texttt{tools/call}.
+  \item Convierte $N\times M$ integraciones en \textbf{$N+M$}.
+  \item \textbf{MCP lo habla el programa, no el modelo}: para el modelo, una herramienta de MCP es una tool spec más.
+  \item \textbf{Tres primitivas} según quién decide usarlas: \textbf{tools} (el modelo), \textbf{resources} (la aplicación),
+  \textbf{prompts} (el usuario).
+  \item \textbf{Riesgo:} conectar un servidor es \textbf{dejar que otro escriba en tu prompt} (tool poisoning). \textbf{Trifecta letal}
+  (Willison): datos privados + texto ajeno + una salida al exterior.
+  \item \textbf{Agentic RAG}: el modelo decide cuándo buscar y qué. \textbf{Agentes de código}: actuar escribiendo un programa
+  (compone en una vuelta lo que el loop hace en varias), pero un proceso con timeout \textbf{no es un sandbox}.
+\end{itemize}
+
+\subsection{¿Cuándo un agente? La autonomía es una perilla}
+\begin{center}
+\begin{tikzpicture}[x=2.25cm]
+  \foreach \i/\t in {1/Procesador,2/Router,3/Una tool call,4/Agente\\de varios pasos,5/Multi-agente,6/Agente\\de código}{
+    \node[caja=naranja,text width=1.8cm,minimum height=1.1cm] at (\i,{0.25*\i}) {\footnotesize \t};
+  }
+  \draw[flecha] (0.6,-0.3)--(6.5,-0.3) node[right,nota]{más autonomía};
+  \node[nota,text width=7cm] at (2.4,2.6) {1--3: el camino lo sigue escribiendo el programa (el modelo decide a lo sumo una vez)};
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \textbf{Workflows} (Anthropic): caminos escritos de antemano que usan modelos. Muchas veces es todo lo que hace falta.
+  \item Criterio: si el camino se conoce, \textbf{pipeline}; pocos caminos, \textbf{router}; sólo si no se puede escribir, \textbf{agente},
+  y en el \textbf{escalón más bajo} posible. Cada paso que decide el modelo puede salir distinto y los errores se multiplican.
+  \item Frameworks (\texttt{create\_agent} de LangChain): \textbf{el mismo loop escrito por otro}. Hay que mirar qué tool spec escribe y qué
+  guardrails trae (el tope y el chequeo de evidencia hay que ponerlos).
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item El modelo conoce una herramienta \textbf{sólo por lo que dice de sí misma}.
+  \item MCP estandariza \emph{dónde vive} la herramienta, no quién maneja el loop.
+  \item Agente no es sí/no: es una \textbf{escalera de autonomía}. Elegir el escalón más bajo que resuelva el problema.
+  \item Que salga bien una vez no dice que salga bien siempre (la confiabilidad se mide en la clase 13).
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{MCP no lo ``entiende'' el modelo}; lo habla el programa (cliente) con el servidor.
+  \item Tools / resources / prompts: se distinguen por \textbf{quién decide usarlos}.
+  \item Pedir permiso no reemplaza a un sandbox.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\section{Planning, Diagnóstico y Verificación}
+
+\subsection{Planning: darle un plan al agente}
+El agente que decide de a un paso \textbf{no ve que falta un paso}. Idea: darle un plan. ``\textbf{Una mejora es una hipótesis hasta que se mide}.''
+Tres maneras, según \textbf{dónde vive el plan}:
+
+\begin{center}
+\begin{tabular}{p{3.2cm}p{5.8cm}p{5.2cm}}
+\toprule
+\textbf{Versión} & \textbf{Cómo funciona} & \textbf{Trade-off}\\
+\midrule
+\textbf{Lista de tareas} (to-do) & una herramienta para anotar y tachar pasos \textbf{dentro del loop} & recordatorio: el modelo la sigue si quiere\\
+\textbf{ReWOO} & el \emph{planner} escribe el plan entero antes (con referencias \#E1, \#E2); un \emph{worker} sin cerebro lo ejecuta; un \emph{solver} contesta & barato (pocas llamadas) pero \textbf{a ciegas}: no se corrige con lo que ve\\
+\textbf{Plan-and-execute} & el mismo plan, pero cada paso lo resuelve un agente; puede re-planificar & más flexible, más llamadas\\
+\textbf{LLMCompiler} & el plan dice qué depende de qué; lo independiente corre en paralelo & ahorra tiempo si los pasos son lentos\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item ``Cuanto menos mira el plan, más barato y más frágil.'' Elegir es saber \textbf{cuánto se conoce el camino}.
+  \item \textbf{Un plan ordena, no completa}: si falta el paso necesario, nadie lo agrega. El programa puede exigir que el plan exista, no que sea bueno.
+  \item La forma del plan (JSON) la garantiza el servidor; que las herramientas existan lo chequea el programa.
+  \item En el notebook: \textbf{sin plan 17/24}, con lista 13, ReWOO 9, plan-and-execute 18 $\to$ el plan \textbf{no} mejoró.
+\end{itemize}
+
+\subsection{Diagnóstico y verificación: el ciclo de mejora}
+\begin{center}
+\begin{tikzpicture}[node distance=0.6cm]
+  \node[caja=azul,text width=2.2cm] (c) {1 · Cambiar\\\footnotesize(plan)};
+  \node[caja=verde,text width=2.2cm,right=of c] (m) {2 · Medir\\\footnotesize(líneas de base, ruido)};
+  \node[caja=naranja,text width=2.2cm,right=of m] (d) {3 · Diagnosticar\\\footnotesize(trazas, error analysis)};
+  \node[caja=violeta,text width=2.2cm,right=of d] (v) {4 · Verificar\\\footnotesize(señal externa)};
+  \draw[flecha] (c)--(m); \draw[flecha] (m)--(d); \draw[flecha] (d)--(v);
+  \draw[flecha] (v.south) to[out=-150,in=-30] (c.south);
+\end{tikzpicture}
+\end{center}
+\begin{itemize}
+  \item \textbf{Desarrollo vs prueba:} se \textbf{mira} en un conjunto (desarrollo) y se \textbf{mide} en otro (prueba). Si no, la mejora sale de haber mirado.
+  \item \textbf{Líneas de base}, cada una descarta una explicación: \textbf{libro cerrado} (¿ya lo sabía?), \textbf{camino fijo} (¿hacía falta el loop?),
+  \textbf{agente sin plan}, y \textbf{votar} (mismo gasto: si gastar lo mismo da lo mismo, mejoró el cómputo, no el agente).
+  \item \textbf{Acierto y costo} juntos: la \textbf{frontera de Pareto}. Lo que gasta más sin acertar más queda afuera.
+  \item \textbf{Ruido:} a temperatura 0 igual se mueve (la base dio 17 y 19). Con 24 tareas, los intervalos se pisan.
+  \item \textbf{pass@k vs pass\textasciicircum k:} pass@k = ¿la resuelve en \emph{alguno} de $k$ intentos? (si \emph{puede});
+  pass\textasciicircum k = ¿en \emph{todos}? (si se puede \emph{confiar}).
+  \item \textbf{Comparación pareada:} sólo informan las tareas que \textbf{cambian} entre versiones; \textbf{test de signo}. Con 24 tareas, un cambio
+  tiene que ganar varias sin perder ninguna para salir del azar (\textbf{potencia}).
+  \item \textbf{Trazas} (callbacks que observan; middleware que cambia) y \textbf{error analysis}: las categorías de falla salen de leer las fallas.
+  ``Sin traza, una corrida da un número; con traza, da un camino.''
+  \item \textbf{Autocorrección:} pedirle que revise sin nada nuevo \textbf{no mejora} (y puede romper lo que estaba bien). Funciona con
+  \textbf{señal externa} (CRITIC): el programa chequea cada número contra lo que devolvieron las herramientas.
+  \textbf{Reflexion}: la señal del verificador guardada como lección en palabras para el próximo intento.
+  \item Si la \textbf{fuente miente}, el verificador está de acuerdo con ella.
+  \item Resultado: \textbf{ningún cambio entró} (el verificador fue el mejor, pero dentro del ruido).
+\end{itemize}
+
+\begin{saber}
+\begin{itemize}
+  \item Una mejora es una \textbf{hipótesis}: se prueba contra una línea de base, con el ruido a la vista, y se explica con trazas.
+  \item Un número distinto todavía \textbf{no} es una mejora ni un empeoramiento.
+  \item Entra lo que le gana a \textbf{gastar lo mismo} (votar), por encima del ruido.
+  \item La autocorrección funciona cuando hay una \textbf{señal de afuera}.
+\end{itemize}
+\end{saber}
+\begin{trampa}
+\begin{itemize}
+  \item \textbf{pass@k mide capacidad; pass\textasciicircum k mide confiabilidad.} pass\textasciicircum k siempre es $\le$ pass@k.
+  \item El verificador chequea \textbf{de dónde sale} un número, no si es el correcto.
+  \item ReWOO escribe el plan \textbf{antes de ver resultados}; plan-and-execute ejecuta cada paso con un agente que sí ve.
+  \item Los callbacks \textbf{observan}; el middleware \textbf{cambia} lo que pasa.
+\end{itemize}
+\end{trampa}
+
+% =====================================================================
+\newpage
+\section*{Tabla de repaso}
+\renewcommand{\arraystretch}{1.25}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm}X X}
+\toprule
+\textbf{Clase} & \textbf{Idea central} & \textbf{Contraste clave para el choice}\\
+\midrule
+2 · Transformer & Atención: pesos que dependen del contenido (Q·K), mezclan V & encoder (BERT) / decoder (GPT) / enc-dec (T5); self vs cross\\
+3 · Tokenizers & El modelo ve tokens; BPE fusiona pares frecuentes sobre bytes & entrenar tokenizer $\neq$ entrenar modelo; algoritmo vs librería\\
+4 · Embeddings & Significado = contexto (hipótesis distribucional); coseno & estático (word2vec, GloVe) vs contextual (BERT); BERT vs SBERT\\
+5 · Pretraining / FT & Datos y escala hacen el modelo base; FT da comportamiento & conocimiento $\to$ continued PT; comportamiento $\to$ SFT; LoRA vs QLoRA\\
+6 · Alineamiento & ¿Quién puntúa? verificador o reward model & RLHF (RM + PPO + KL) vs DPO (una loss); reward hacking = Goodhart\\
+7 · Prompting & Dirigir la distribución sin tocar pesos & input (prompting) vs decoder (structured outputs); shot = demostración\\
+8 · RAG & Darle una fuente; la recuperación fija el techo & dense vs sparse (BM25); bi- vs cross-encoder; recall antes que precision\\
+9 · Memoria (sesión) & El modelo no recuerda: el harness re-envía & recortar vs resumir vs descargar; prefill y cache de prefijos\\
+10 · Largo plazo y grafos & Similitud trae lo parecido; grafo trae lo conectado & local search (entidades) vs global search (comunidades); GraphRAG vs Lazy\\
+11 · Agentes (loop) & El modelo escribe; el programa ejecuta & tool spec = lo único que ve; contrato garantiza forma, no decisión\\
+12 · Agentes (MCP) & Diseñar herramientas = diseñar contexto & MCP lo habla el programa; tools/resources/prompts; workflow vs agente\\
+13 · Planning y verif. & Una mejora es una hipótesis: medir contra líneas de base & ReWOO vs plan-and-execute; pass@k vs pass\textasciicircum k; señal externa\\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\end{document}
