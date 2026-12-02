@@ -1,0 +1,1442 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\Large\bfseries}{Clase \thesection}{0.6em}{}[\vspace{-2pt}\titlerule]
+\titlespacing*{\section}{0pt}{14pt}{8pt}
+
+% cada pregunta en un minipage para que no se corte entre páginas
+\newcommand{\pregunta}[2]{\par\vspace{7pt}\noindent\begin{minipage}{\linewidth}%
+  \textbf{#1.}\ #2}
+\newenvironment{opciones}{\begin{enumerate}[label=\alph*),leftmargin=2.4em,itemsep=1pt,topsep=3pt]}{\end{enumerate}}
+\newcommand{\respuesta}[3]{\par\noindent\hangindent=2.2em\hangafter=1
+  \textbf{#1.\,#2)}\ \ #3\par\vspace{2pt}}
+
+\newtcolorbox{idea}{enhanced,colback=white,colframe=black,boxrule=0.6pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+
+\title{\textbf{IA Generativa Avanzada y Sistemas Multi-Agente}\\[0.4em]
+\Large Multiple choice de práctica (clases 2 a 13)}
+\author{UTDT · Licenciatura en Tecnología Digital}
+\date{Noviembre 2026}
+
+\begin{document}
+\maketitle
+
+\begin{idea}
+\textbf{Cómo usarlo.} Son 148 preguntas, ordenadas por clase y armadas a partir del resumen. Cada una tiene
+\textbf{una sola respuesta correcta}. La clase 10 (memoria de largo plazo y grafos en RAG) tiene más preguntas, porque es la que
+probablemente entra. Las respuestas están al final: primero una grilla para corregir rápido y después una explicación corta de cada
+una. Recomendación: marcá en lápiz, corregí con la grilla y leé la explicación de las que erraste.
+\end{idea}
+\setcounter{section}{1}
+\section{Attention is All You Need --- el Transformer}
+\pregunta{1}{En self-attention, ¿qué rol cumple el \emph{value} ($V$)?}
+\begin{opciones}
+  \item Es la información que el token aporta si otro token lo atiende.
+  \item Normaliza los puntajes de afinidad antes del softmax.
+  \item Codifica la posición del token dentro de la secuencia.
+  \item Decide a qué tokens se les presta atención.
+\end{opciones}
+\end{minipage}\par
+\pregunta{2}{¿Para qué se divide por $\sqrt{d_k}$ en la fórmula de atención?}
+\begin{opciones}
+  \item Para que ningún token pueda atender al futuro.
+  \item Para controlar la varianza de $q\cdot k$ y que el softmax no se sature.
+  \item Para que la atención pase a ser sensible al orden.
+  \item Para reducir la cantidad de parámetros de cada cabeza.
+\end{opciones}
+\end{minipage}\par
+\pregunta{3}{¿Por qué el Transformer necesita \emph{positional encoding}?}
+\begin{opciones}
+  \item Porque el tokenizer descarta los espacios.
+  \item Porque la atención es ciega al orden de los tokens.
+  \item Porque la FFN mezcla tokens de posiciones distintas.
+  \item Porque sin él la atención costaría $O(T^2)$.
+\end{opciones}
+\end{minipage}\par
+\pregunta{4}{¿Qué hace la máscara causal?}
+\begin{opciones}
+  \item Evita que se mezclen secuencias distintas del batch.
+  \item Hace que la atención pase a ser bidireccional.
+  \item Pone en $-\infty$ los tokens futuros antes del softmax para que no se vean.
+  \item Saca del vocabulario los tokens poco frecuentes.
+\end{opciones}
+\end{minipage}\par
+\pregunta{5}{Dentro de un bloque Transformer, ¿qué componente \emph{procesa cada token por separado}?}
+\begin{opciones}
+  \item La cross-attention.
+  \item La FFN (red feed-forward).
+  \item La máscara causal.
+  \item La multi-head attention.
+\end{opciones}
+\end{minipage}\par
+\pregunta{6}{¿Para qué están las conexiones residuales y la LayerNorm?}
+\begin{opciones}
+  \item Para impedir que un token mire el futuro.
+  \item Para que se pueda entrenar un modelo con muchos bloques apilados.
+  \item Para comunicar información entre tokens distintos.
+  \item Para que el modelo distinga el orden de los tokens.
+\end{opciones}
+\end{minipage}\par
+\pregunta{7}{¿Cuál es un modelo \emph{encoder-only} y para qué se usa?}
+\begin{opciones}
+  \item T5, para traducir de una secuencia a otra.
+  \item BERT, para comprender y representar texto.
+  \item BERT, para generar texto con máscara causal.
+  \item GPT, para generar texto token a token.
+\end{opciones}
+\end{minipage}\par
+\pregunta{8}{En la \emph{cross-attention} de un encoder-decoder:}
+\begin{opciones}
+  \item se atiende entre secuencias distintas del mismo batch.
+  \item $Q$ viene del encoder y $K$, $V$ vienen del decoder.
+  \item $Q$ viene del decoder y $K$, $V$ vienen del encoder.
+  \item $Q$, $K$ y $V$ salen de la misma secuencia.
+\end{opciones}
+\end{minipage}\par
+\pregunta{9}{¿Qué ventaja da multi-head attention frente a una sola cabeza del mismo ancho total?}
+\begin{opciones}
+  \item Saca el costo cuadrático en el largo de la secuencia.
+  \item Multiplica por $H$ los parámetros, y por eso aprende más.
+  \item Captura varias relaciones a la vez sin sumar parámetros en Q/K/V.
+  \item Reemplaza a la FFN dentro del bloque.
+\end{opciones}
+\end{minipage}\par
+\pregunta{10}{¿Cómo crece el costo de la atención con el largo $T$ de la secuencia?}
+\begin{opciones}
+  \item Logarítmicamente, $O(\log T)$.
+  \item Cuadráticamente, $O(T^2)$.
+  \item No depende de $T$, sólo del vocabulario $V$.
+  \item Linealmente, $O(T)$.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{2}
+\section{Detrás de la IA --- Tokenizers}
+\pregunta{11}{¿Cómo se entrena un tokenizer BPE?}
+\begin{opciones}
+  \item Se cuentan los pares adyacentes y se fusiona el más frecuente, sin gradiente.
+  \item Con backpropagation, junto con el resto del modelo.
+  \item Se le asigna un token a cada code point de Unicode.
+  \item Con una red chica que predice el próximo carácter.
+\end{opciones}
+\end{minipage}\par
+\pregunta{12}{¿Por qué los tokenizers modernos parten de los bytes de UTF-8?}
+\begin{opciones}
+  \item Porque así no hacen falta los merges.
+  \item Porque son un alfabeto base chico, fijo y universal de 256 símbolos.
+  \item Porque en UTF-8 cada carácter ocupa siempre un byte.
+  \item Porque UTF-8 comprime el texto y achica $T$.
+\end{opciones}
+\end{minipage}\par
+\pregunta{13}{Al \emph{codificar} un texto nuevo, BPE aplica los merges\dots}
+\begin{opciones}
+  \item en el orden en que se aprendieron.
+  \item de los tokens más largos a los más cortos.
+  \item eligiendo el par más frecuente de \emph{ese} texto.
+  \item en un orden al azar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{14}{Un BPE byte-level hace 1000 merges. ¿De qué tamaño es su vocabulario?}
+\begin{opciones}
+  \item 256.
+  \item 744.
+  \item 1000.
+  \item 1256.
+\end{opciones}
+\end{minipage}\par
+\pregunta{15}{¿Por qué un LLM suele fallar al contar las ``r'' de ``strawberry''?}
+\begin{opciones}
+  \item Porque sin RL no le aparece el razonamiento.
+  \item Porque la palabra no está en el vocabulario y la descarta.
+  \item Porque ve tokens y no caracteres.
+  \item Porque no tiene positional encoding.
+\end{opciones}
+\end{minipage}\par
+\pregunta{16}{¿Qué ilustra el caso \emph{SolidGoldMagikarp}?}
+\begin{opciones}
+  \item Un token frecuente para el tokenizer y ausente en el corpus del modelo queda con un embedding sin entrenar.
+  \item Un error del regex splitting que partía mal los números.
+  \item Una falla de UTF-8 con los emojis.
+  \item Un merge que se aplicaba fuera de orden en el encode.
+\end{opciones}
+\end{minipage}\par
+\pregunta{17}{¿Para qué se hace \emph{regex splitting} antes de BPE?}
+\begin{opciones}
+  \item Para agregar los tokens especiales.
+  \item Para sacar la puntuación del texto.
+  \item Para que los merges no crucen fronteras entre palabras, números, puntuación y espacios.
+  \item Para pasar el texto al inglés antes de tokenizar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{18}{¿Cuál de estas afirmaciones es correcta?}
+\begin{opciones}
+  \item Unigram fusiona el par más frecuente (bottom-up).
+  \item tiktoken es una librería que entrena tokenizers Unigram.
+  \item SentencePiece es una librería que puede correr BPE o Unigram.
+  \item WordPiece es una librería de Google.
+\end{opciones}
+\end{minipage}\par
+\pregunta{19}{¿Qué distingue a Unigram de BPE?}
+\begin{opciones}
+  \item Fusiona el par que más sube la verosimilitud.
+  \item Trabaja únicamente sobre bytes.
+  \item Parte de un vocabulario grande y lo poda (top-down).
+  \item No necesita datos para entrenarse.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{3}
+\section{Embeddings}
+\pregunta{20}{Embeber el token $i$ con una tabla $C\in\mathbb{R}^{V\times d}$ equivale a\dots}
+\begin{opciones}
+  \item promediar los vectores de sus vecinos.
+  \item leer la fila $i$ de la tabla.
+  \item calcular el coseno entre $i$ y todo el vocabulario.
+  \item aplicarle BPE al token $i$.
+\end{opciones}
+\end{minipage}\par
+\pregunta{21}{¿Qué dice la hipótesis distribucional?}
+\begin{opciones}
+  \item Que las palabras más frecuentes cargan más significado.
+  \item Que las palabras con letras parecidas significan lo mismo.
+  \item Que cada palabra necesita un vector ortogonal a las demás.
+  \item Que las palabras que aparecen en contextos parecidos tienen significados parecidos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{22}{¿Cuánto vale el coseno entre los vectores one-hot de dos palabras distintas?}
+\begin{opciones}
+  \item 1.
+  \item Depende de qué tan parecidas sean las palabras.
+  \item 0.
+  \item $-1$.
+\end{opciones}
+\end{minipage}\par
+\pregunta{23}{¿Qué hace el truco de \emph{negative sampling} en word2vec?}
+\begin{opciones}
+  \item Hace el softmax sobre un vocabulario más chico.
+  \item Suma ejemplos adversariales al entrenamiento.
+  \item Saca del corpus las palabras con connotación negativa.
+  \item Cambia un softmax sobre todo el vocabulario por $k+1$ clasificaciones binarias.
+\end{opciones}
+\end{minipage}\par
+\pregunta{24}{¿Cuál es el techo de word2vec y GloVe?}
+\begin{opciones}
+  \item Dan un vector fijo por palabra y no distinguen sentidos (``banco'').
+  \item No capturan analogías como rey $-$ hombre $+$ mujer.
+  \item Sólo funcionan sobre textos en inglés.
+  \item Necesitan etiquetas escritas por humanos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{25}{¿Por qué usar BERT ``crudo'' para comparar oraciones con coseno da malos resultados?}
+\begin{opciones}
+  \item Porque BERT no devuelve vectores por token.
+  \item Porque BERT es un decoder causal.
+  \item Porque nunca lo entrenaron para que significados cercanos queden cerca en coseno.
+  \item Porque sus vectores salen one-hot.
+\end{opciones}
+\end{minipage}\par
+\pregunta{26}{SBERT es\dots}
+\begin{opciones}
+  \item word2vec + atención.
+  \item BERT + pooling + entrenamiento contrastivo.
+  \item BERT + RLHF.
+  \item GPT + máscara causal.
+\end{opciones}
+\end{minipage}\par
+\pregunta{27}{En un sistema RAG cambiás el modelo de embeddings. ¿Qué tenés que hacer?}
+\begin{opciones}
+  \item Reentrenar el LLM generador.
+  \item Nada, porque el coseno es invariante al modelo.
+  \item Re-indexar todos los documentos con el modelo nuevo.
+  \item Re-embeber sólo las queries nuevas.
+\end{opciones}
+\end{minipage}\par
+\pregunta{28}{¿Qué problema tiene armar el embedding de una oración promediando word vectors?}
+\begin{opciones}
+  \item No captura el tema de la oración.
+  \item Es demasiado caro de calcular.
+  \item Ignora el orden: ``el perro mordió al hombre'' y ``el hombre mordió al perro'' dan igual.
+  \item Necesita un cross-encoder para funcionar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{29}{Para sacar un embedding de oración de un decoder tipo GPT, se lee el vector\dots}
+\begin{opciones}
+  \item del token \texttt{[CLS]}, como en BERT.
+  \item de un token elegido al azar.
+  \item del primer token, que es el que más se atiende.
+  \item del último token, que es el único que vio toda la oración.
+\end{opciones}
+\end{minipage}\par
+\pregunta{30}{En una búsqueda asimétrica, como la de RAG, se compara\dots}
+\begin{opciones}
+  \item dos textos del mismo tipo y largo.
+  \item el embedding de un token contra el de otro.
+  \item dos LLMs generadores entre sí.
+  \item una query corta contra pasajes largos.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{4}
+\section{Pretraining y Fine-tuning}
+\pregunta{31}{¿Qué es la perplexity?}
+\begin{opciones}
+  \item Una métrica que no depende del tokenizer.
+  \item $\exp(\text{cross-entropy})$: cuántas opciones efectivas tiene el modelo en duda.
+  \item Una medida directa de la calidad del razonamiento.
+  \item Una métrica que es mejor cuanto más alta sale.
+\end{opciones}
+\end{minipage}\par
+\pregunta{32}{En pretraining, una \emph{ablation} es\dots}
+\begin{opciones}
+  \item entrenar el modelo grande con todas las variantes a la vez.
+  \item comparar dos modelos con un LLM-as-a-judge.
+  \item medir la perplexity sobre un corpus de referencia.
+  \item dos entrenamientos idénticos salvo un factor, evaluados en tareas con respuesta conocida.
+\end{opciones}
+\end{minipage}\par
+\pregunta{33}{¿Qué mostró Chinchilla frente a Gopher?}
+\begin{opciones}
+  \item Que el cómputo no depende de la cantidad de datos.
+  \item Que a igual cómputo, más parámetros siempre gana.
+  \item Que con el mismo cómputo, un modelo más chico y con más datos le gana a uno más grande.
+  \item Que siempre hay que entrenar con $\sim$1900 tokens por parámetro.
+\end{opciones}
+\end{minipage}\par
+\pregunta{34}{¿Por qué Llama 3 8B se entrenó con muchos más tokens por parámetro que el óptimo de Chinchilla?}
+\begin{opciones}
+  \item Porque así se evita el catastrophic forgetting.
+  \item Porque importa el costo de inferencia, y un modelo chico es más barato de servir.
+  \item Porque Chinchilla lo exige para modelos chicos.
+  \item Porque así baja el piso irreducible de la loss.
+\end{opciones}
+\end{minipage}\par
+\pregunta{35}{¿Qué describe mejor a un \emph{modelo base}, sin fine-tuning?}
+\begin{opciones}
+  \item Sólo responde si se le activan los structured outputs.
+  \item Ya está alineado con RLHF.
+  \item Sabe mucho pero no se comporta como asistente: puede contestar una pregunta con más preguntas.
+  \item No tiene conocimiento hasta que se le hace SFT.
+\end{opciones}
+\end{minipage}\par
+\pregunta{36}{Querés que un modelo aprenda un idioma nuevo. ¿Qué corresponde?}
+\begin{opciones}
+  \item Continued pretraining, mezclando datos viejos.
+  \item Un prompt con algunos ejemplos few-shot.
+  \item SFT con pocos ejemplos buenos.
+  \item DPO con pares de preferencia.
+\end{opciones}
+\end{minipage}\par
+\pregunta{37}{En SFT, ¿sobre qué tokens se calcula la loss?}
+\begin{opciones}
+  \item Sobre todos, pero con el modelo congelado.
+  \item Sólo sobre los de la respuesta; el prompt se enmascara.
+  \item Sólo sobre los del prompt.
+  \item Sobre ninguno: se usa una loss de preferencias.
+\end{opciones}
+\end{minipage}\par
+\pregunta{38}{¿Qué pasa con el chat template?}
+\begin{opciones}
+  \item Sólo importa durante el pretraining.
+  \item El modelo lo elige en cada respuesta.
+  \item Reemplaza a los tokens especiales.
+  \item Tiene que ser el mismo al entrenar y al servir.
+\end{opciones}
+\end{minipage}\par
+\pregunta{39}{¿Qué hace LoRA?}
+\begin{opciones}
+  \item Aprende el cambio como $\Delta W=BA$, de rango bajo, con el modelo base congelado.
+  \item Entrena todos los pesos usando menos memoria.
+  \item Agrega capas nuevas que siempre suman latencia.
+  \item Cuantiza el modelo base a 4 bits.
+\end{opciones}
+\end{minipage}\par
+\pregunta{40}{En QLoRA, ¿qué se cuantiza a 4 bits?}
+\begin{opciones}
+  \item Los tokens de entrada.
+  \item Los adapters de LoRA.
+  \item El modelo base congelado.
+  \item Sólo los gradientes.
+\end{opciones}
+\end{minipage}\par
+\pregunta{41}{¿Por qué en LoRA la matriz $B$ se inicializa en cero?}
+\begin{opciones}
+  \item Para que al arrancar el modelo sea idéntico al base.
+  \item Para que el adapter no ocupe memoria.
+  \item Para que el rango $r$ sea cero.
+  \item Para que no haga falta fusionarlo.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{5}
+\section{Alineamiento y Evaluación}
+\pregunta{42}{En dominios verificables (matemática, código), ¿quién puntúa los intentos del modelo durante el RL?}
+\begin{opciones}
+  \item Un humano que revisa cada intento.
+  \item La perplexity del propio modelo.
+  \item Un reward model entrenado con preferencias.
+  \item Un verificador que chequea si la respuesta es correcta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{43}{En los modelos de razonamiento entrenados con RL verificable\dots}
+\begin{opciones}
+  \item tanto el razonamiento como el formato salen del pretraining.
+  \item hace falta un reward model de preferencias humanas.
+  \item el razonamiento largo emerge solo, mientras que el formato \texttt{<think>} se impone.
+  \item el razonamiento se impone con un template y no emerge.
+\end{opciones}
+\end{minipage}\par
+\pregunta{44}{En dominios no verificables, ¿por qué se le pide a la gente que \emph{compare} respuestas en lugar de puntuarlas?}
+\begin{opciones}
+  \item Porque juzgar entre dos es mucho más fácil que generar o poner un puntaje absoluto.
+  \item Porque comparar elimina el reward hacking.
+  \item Porque así no hace falta entrenar un reward model.
+  \item Porque las comparaciones no tienen sesgos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{45}{¿Con qué loss se entrena el reward model?}
+\begin{opciones}
+  \item Bradley-Terry: $-\log\sigma(r_{\text{chosen}}-r_{\text{rejected}})$.
+  \item Error cuadrático contra un puntaje humano de 1 a 10.
+  \item La penalización KL contra el SFT.
+  \item Cross-entropy de next-token sobre las respuestas.
+\end{opciones}
+\end{minipage}\par
+\pregunta{46}{En RLHF con PPO, ¿qué frena el \emph{reward hacking}?}
+\begin{opciones}
+  \item Usar un tokenizer más grande.
+  \item Una penalización KL contra el modelo de referencia (el SFT).
+  \item Subir la temperatura de muestreo.
+  \item Juntar más pares de preferencia.
+\end{opciones}
+\end{minipage}\par
+\pregunta{47}{¿Qué es DPO?}
+\begin{opciones}
+  \item Una versión más estable de PPO.
+  \item Una receta que necesita cuatro modelos en memoria.
+  \item Un método que usa un verificador en lugar de humanos.
+  \item Una forma de llegar al objetivo de RLHF sin reward model y sin loop de RL.
+\end{opciones}
+\end{minipage}\par
+\pregunta{48}{En Constitutional AI (RLAIF)\dots}
+\begin{opciones}
+  \item un verificador formal chequea la constitución.
+  \item se evalúa con un benchmark de seguridad.
+  \item el humano escribe principios y el modelo genera las críticas y las preferencias.
+  \item los humanos etiquetan millones de pares a mano.
+\end{opciones}
+\end{minipage}\par
+\pregunta{49}{El reward hacking (al entrenar) y la ley de Goodhart (al evaluar)\dots}
+\begin{opciones}
+  \item son el mismo fenómeno con dos nombres.
+  \item son fenómenos opuestos.
+  \item sólo pasan cuando hay un verificador.
+  \item se evitan agregando parámetros.
+\end{opciones}
+\end{minipage}\par
+\pregunta{50}{¿Cuáles son dos problemas típicos de los benchmarks como MMLU?}
+\begin{opciones}
+  \item La saturación y la contaminación.
+  \item Que necesitan un juez humano por pregunta.
+  \item Que son caros y no se pueden reproducir.
+  \item Que miden preferencia en vez de capacidad.
+\end{opciones}
+\end{minipage}\par
+\pregunta{51}{¿Qué sesgos se le conocen a un LLM-as-a-judge?}
+\begin{opciones}
+  \item Ninguno: coincide al 100\% con humanos.
+  \item De perplexity, de recall y de latencia.
+  \item Sólo de idioma.
+  \item De posición, de verbosidad y de auto-preferencia.
+\end{opciones}
+\end{minipage}\par
+\pregunta{52}{Chatbot Arena rankea modelos con Elo. ¿Con qué se relaciona esa cuenta?}
+\begin{opciones}
+  \item Es el pass@k sobre un conjunto de tareas.
+  \item Es la perplexity promedio sobre las conversaciones.
+  \item Es la misma que Bradley-Terry: $P(A\text{ gana})=\sigma(\text{rating}_A-\text{rating}_B)$.
+  \item Es la penalización KL entre los dos modelos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{53}{Según SelfCheckGPT, si re-muestreás la respuesta varias veces y los resultados divergen\dots}
+\begin{opciones}
+  \item hay que bajar la penalización KL.
+  \item probablemente el modelo está inventando.
+  \item el modelo está bien calibrado.
+  \item la pregunta estaba contaminada.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{6}
+\section{Prompt Engineering y Structured Outputs}
+\pregunta{54}{En ``few-shot'', ¿qué cuenta la palabra \emph{shot}?}
+\begin{opciones}
+  \item La cantidad de épocas de fine-tuning.
+  \item La cantidad de intentos que hace el modelo.
+  \item La cantidad de pasos de razonamiento.
+  \item La cantidad de demostraciones que hay en el contexto.
+\end{opciones}
+\end{minipage}\par
+\pregunta{55}{Si en un prompt few-shot se cambian los labels de los ejemplos por labels aleatorios, la performance casi no cae. ¿Qué sugiere eso?}
+\begin{opciones}
+  \item Que el modelo ya hizo fine-tuning sobre esa tarea.
+  \item Que el modelo actualiza sus pesos con cada ejemplo.
+  \item Que los ejemplos no sirven para nada.
+  \item Que los ejemplos enseñan sobre todo la forma de la tarea (formato, espacio de labels).
+\end{opciones}
+\end{minipage}\par
+\pregunta{56}{¿Qué cambia un prompt?}
+\begin{opciones}
+  \item El tokenizer que se usa en esa llamada.
+  \item Lo que el modelo sabe, pero sólo en esa sesión.
+  \item Los pesos del modelo, de forma temporal.
+  \item Lo que el modelo hace, no lo que sabe.
+\end{opciones}
+\end{minipage}\par
+\pregunta{57}{¿Por qué funciona Chain-of-Thought?}
+\begin{opciones}
+  \item Porque cada token generado es un forward pass más: los tokens son cómputo.
+  \item Porque reentrena al modelo con los pasos intermedios.
+  \item Porque activa un modo especial de razonamiento en la API.
+  \item Porque reduce la cantidad de tokens que se generan.
+\end{opciones}
+\end{minipage}\par
+\pregunta{58}{¿Qué es \emph{self-consistency}?}
+\begin{opciones}
+  \item Repetir la pregunta dos veces en el prompt.
+  \item Pedirle al modelo que revise su respuesta sin información nueva.
+  \item Explorar un árbol de pensamientos con backtracking.
+  \item Muestrear varias cadenas de razonamiento y quedarse con la respuesta más votada.
+\end{opciones}
+\end{minipage}\par
+\pregunta{59}{¿Dónde vive la garantía de Structured Outputs?}
+\begin{opciones}
+  \item En el decoder: los tokens que romperían el schema reciben logit $-\infty$ antes del softmax.
+  \item En un fine-tuning previo con ejemplos de JSON.
+  \item En un parser que corrige el JSON después de generarlo.
+  \item En el prompt, que le pide al modelo responder en JSON.
+\end{opciones}
+\end{minipage}\par
+\pregunta{60}{Si en un schema de salida hay un campo de razonamiento, conviene ponerlo\dots}
+\begin{opciones}
+  \item en un request separado.
+  \item afuera del schema, en el prompt.
+  \item antes que el campo con la respuesta.
+  \item después del campo con la respuesta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{61}{En function calling, ¿quién ejecuta la función?}
+\begin{opciones}
+  \item El modelo, dentro de su forward pass.
+  \item El tokenizer, que reconoce la llamada.
+  \item El proveedor de la API, siempre.
+  \item Tu código: el modelo sólo genera la llamada con los argumentos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{62}{¿Qué dice \emph{Lost in the Middle}?}
+\begin{opciones}
+  \item Que en el medio de la ventana los tokens cuestan más.
+  \item Que la información relevante se usa mejor al principio o al final del contexto.
+  \item Que los ejemplos few-shot tienen que ir en el medio.
+  \item Que el modelo olvida las capas intermedias.
+\end{opciones}
+\end{minipage}\par
+\pregunta{63}{¿Qué pasa si aplicás CoT ``por fuera'' a un reasoning model (o1, R1)?}
+\begin{opciones}
+  \item Rompe el formato \texttt{<think>}.
+  \item Rinde poco, porque el RL ya internalizó ese razonamiento.
+  \item El modelo deja de razonar.
+  \item Rinde mucho más que en un modelo común.
+\end{opciones}
+\end{minipage}\par
+\pregunta{64}{¿Qué hace APE (Automatic Prompt Engineer)?}
+\begin{opciones}
+  \item Traduce el prompt al inglés.
+  \item Comprime el prompt para gastar menos tokens.
+  \item Convierte el prompt en un schema JSON.
+  \item Usa un LLM para buscar y optimizar el prompt.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{7}
+\section{RAG --- Retrieval-Augmented Generation}
+\pregunta{65}{¿Cuándo se elige RAG en vez de pegar todo el material en el prompt?}
+\begin{opciones}
+  \item Cuando se quiere enseñarle al modelo un idioma nuevo.
+  \item Cuando el corpus no entra, cambia seguido o hace falta trazabilidad.
+  \item Cuando se quiere cambiar el estilo de las respuestas.
+  \item Siempre, aunque todo entre en la ventana.
+\end{opciones}
+\end{minipage}\par
+\pregunta{66}{¿Qué hace RAG con la alucinación?}
+\begin{opciones}
+  \item No la afecta para nada.
+  \item La elimina por completo.
+  \item La aumenta, porque agrega ruido al contexto.
+  \item La reduce y la vuelve verificable, pero no la elimina.
+\end{opciones}
+\end{minipage}\par
+\pregunta{67}{¿Para qué sirve el \emph{overlap} entre chunks?}
+\begin{opciones}
+  \item Para que los chunks salgan del mismo largo en caracteres.
+  \item Para emparchar los cortes ciegos que parten una oración al medio.
+  \item Para tener que guardar menos vectores.
+  \item Para que no haga falta un vector store.
+\end{opciones}
+\end{minipage}\par
+\pregunta{68}{La búsqueda por coseno no encuentra ``Reglamento 3730/87'' aunque esté en el corpus. ¿Por qué?}
+\begin{opciones}
+  \item Porque el embedding descarta la forma superficial para quedarse con el significado.
+  \item Porque HNSW sólo indexa palabras en inglés.
+  \item Porque el LLM generador no conoce ese reglamento.
+  \item Porque el chunk era demasiado chico.
+\end{opciones}
+\end{minipage}\par
+\pregunta{69}{¿Qué es BM25?}
+\begin{opciones}
+  \item Un modelo de embeddings densos.
+  \item Un índice aproximado basado en grafos.
+  \item Un cross-encoder que re-puntúa pasajes.
+  \item Un método léxico (sparse) que cuenta términos: frecuencia, rareza y largo.
+\end{opciones}
+\end{minipage}\par
+\pregunta{70}{En la búsqueda híbrida, ¿por qué se fusionan los resultados con RRF en vez de sumar los puntajes?}
+\begin{opciones}
+  \item Porque los puntajes de cada canal tienen escalas distintas: se combina por puesto.
+  \item Porque BM25 no devuelve puntajes.
+  \item Porque así se descartan los documentos repetidos.
+  \item Porque RRF es más rápido que una suma.
+\end{opciones}
+\end{minipage}\par
+\pregunta{71}{¿Qué diferencia a un cross-encoder de un bi-encoder?}
+\begin{opciones}
+  \item El cross-encoder codifica cada texto por separado y es más rápido.
+  \item El cross-encoder lee query y pasaje juntos: es más preciso y más caro.
+  \item El bi-encoder lee query y pasaje juntos.
+  \item No hay diferencia: son sinónimos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{72}{Un reranker\dots}
+\begin{opciones}
+  \item le agrega pasajes nuevos a la lista.
+  \item sólo reordena: no puede traer un pasaje que la primera etapa no trajo.
+  \item busca de nuevo en todo el corpus.
+  \item genera la respuesta final.
+\end{opciones}
+\end{minipage}\par
+\pregunta{73}{¿Qué es HyDE?}
+\begin{opciones}
+  \item Generar una respuesta hipotética y buscar con ella; después ese texto se descarta.
+  \item Agregarle a cada chunk el título y la sección antes de embeberlo.
+  \item Buscar con chunks chicos y entregar el documento padre.
+  \item Combinar búsqueda densa y léxica.
+\end{opciones}
+\end{minipage}\par
+\pregunta{74}{\emph{Parent-document retrieval} consiste en\dots}
+\begin{opciones}
+  \item re-puntuar con un cross-encoder.
+  \item indexar sólo los títulos de los documentos.
+  \item reescribir la query antes de buscar.
+  \item buscar con chunks chicos y entregarle al modelo el documento padre.
+\end{opciones}
+\end{minipage}\par
+\pregunta{75}{¿En qué orden conviene trabajar recall y precision en recuperación?}
+\begin{opciones}
+  \item Sólo importa la precision.
+  \item Da lo mismo el orden.
+  \item Primero precision y después recall.
+  \item Primero recall (que entre el relevante) y después precision.
+\end{opciones}
+\end{minipage}\par
+\pregunta{76}{¿Qué es HNSW?}
+\begin{opciones}
+  \item Un método de búsqueda exacta que garantiza el mejor resultado.
+  \item Un canal léxico alternativo a BM25.
+  \item Un índice de búsqueda aproximada (ANN) armado como un grafo por capas.
+  \item Una métrica para evaluar RAG.
+\end{opciones}
+\end{minipage}\par
+\pregunta{77}{Un sistema RAG tiene \emph{faithfulness} alto. ¿Eso garantiza que la respuesta sea correcta?}
+\begin{opciones}
+  \item No: puede ser fiel a un pasaje equivocado.
+  \item No, porque faithfulness mide la latencia.
+  \item Sí, si además usa BM25.
+  \item Sí, faithfulness es lo mismo que exactitud.
+\end{opciones}
+\end{minipage}\par
+\pregunta{78}{¿Qué guarda cada registro de un vector store como Chroma?}
+\begin{opciones}
+  \item El vector y el prompt del usuario.
+  \item Sólo el vector.
+  \item Sólo el texto.
+  \item Texto, metadatos y vector.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{8}
+\section{Memoria y Contexto (parte 1): dentro de la sesión}
+\pregunta{79}{Un chatbot ``se acuerda'' de lo que dijiste hace tres turnos. ¿Qué pasa en realidad?}
+\begin{opciones}
+  \item El KV cache recuerda la conversación para siempre.
+  \item El harness le re-envía la conversación entera en cada turno.
+  \item El modelo guarda estado interno entre llamadas.
+  \item El modelo actualiza sus pesos al final de cada turno.
+\end{opciones}
+\end{minipage}\par
+\pregunta{80}{El usuario pregunta ``¿y qué dice sobre eso?''. ¿Cuál es la solución que se vio para buscar en RAG?}
+\begin{opciones}
+  \item Buscar sólo con la última pregunta tal como está.
+  \item Concatenar toda la conversación y mandarla al buscador.
+  \item Subir el $k$ hasta que aparezca algo.
+  \item Reescribir la consulta con una llamada al modelo antes de buscar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{81}{Si se re-envía toda la conversación en cada turno, el costo total\dots}
+\begin{opciones}
+  \item crece linealmente con los turnos.
+  \item baja con cada turno.
+  \item crece con el cuadrado de la cantidad de turnos.
+  \item es constante gracias al cache.
+\end{opciones}
+\end{minipage}\par
+\pregunta{82}{¿Qué hace el cache de prefijos?}
+\begin{opciones}
+  \item Guarda las respuestas para no volver a generarlas.
+  \item Comprime la conversación en un resumen.
+  \item Abarata re-enviar un prefijo idéntico; si cambia algo arriba, se invalida.
+  \item Hace que el modelo recuerde entre sesiones.
+\end{opciones}
+\end{minipage}\par
+\pregunta{83}{¿Qué puede pasar si el input excede la ventana del modelo?}
+\begin{opciones}
+  \item El servidor lo rechaza o lo trunca en silencio.
+  \item Se agranda la ventana automáticamente.
+  \item El modelo pide más memoria a la GPU y sigue.
+  \item El modelo resume solo lo que sobra.
+\end{opciones}
+\end{minipage}\par
+\pregunta{84}{¿Cuál de estas políticas de olvido puede \emph{inventar} información?}
+\begin{opciones}
+  \item Descargar afuera con un puntero.
+  \item Recortar con ventana deslizante.
+  \item Limpiar resultados que se pueden volver a buscar.
+  \item Resumir el historial.
+\end{opciones}
+\end{minipage}\par
+\pregunta{85}{Para una pregunta global sobre un corpus grande, ¿qué diferencia hay entre map-reduce y refine?}
+\begin{opciones}
+  \item Map-reduce resume en paralelo y pierde lo que vive entre pedazos; refine va en orden, con contexto.
+  \item Refine usa un grafo y map-reduce no.
+  \item Son lo mismo con distinto nombre.
+  \item Map-reduce va en orden; refine va en paralelo.
+\end{opciones}
+\end{minipage}\par
+\pregunta{86}{Una ventana de contexto más grande\dots}
+\begin{opciones}
+  \item corre el techo pero no lo saca.
+  \item garantiza que se use bien toda la información.
+  \item elimina la necesidad de memoria externa.
+  \item hace que el costo sea constante.
+\end{opciones}
+\end{minipage}\par
+\pregunta{87}{¿Qué hace la grouped-query attention?}
+\begin{opciones}
+  \item Agrupa varias queries de usuarios en un batch.
+  \item Achica el KV cache compartiendo $K$ y $V$ entre cabezas.
+  \item Divide la conversación en grupos para resumir.
+  \item Reescribe la consulta antes de buscar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{88}{¿Cuál es la ``vara'' contra la que hay que comparar cualquier sistema de memoria?}
+\begin{opciones}
+  \item Re-enviar todo: si entra, con cache de prefijos, muchas veces gana.
+  \item Un modelo fine-tuneado con la conversación.
+  \item Un grafo de conocimiento.
+  \item No guardar nada.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{9}
+\section{Memoria de largo plazo y grafos en RAG}
+\pregunta{89}{¿Qué es, en esencia, una memoria de largo plazo?}
+\begin{opciones}
+  \item Un corpus que escribe el propio sistema: leer es RAG, lo nuevo es escribir.
+  \item Una ventana de contexto más grande.
+  \item Un fine-tuning del modelo al final de cada sesión.
+  \item El KV cache guardado en disco.
+\end{opciones}
+\end{minipage}\par
+\pregunta{90}{``El usuario trabaja en un banco y prefiere respuestas cortas.'' Según CoALA, ¿qué tipo de memoria es?}
+\begin{opciones}
+  \item De trabajo.
+  \item Procedural.
+  \item Semántica.
+  \item Episódica.
+\end{opciones}
+\end{minipage}\par
+\pregunta{91}{¿Por qué la memoria procedural es la más riesgosa?}
+\begin{opciones}
+  \item Porque ocupa más tokens que las otras.
+  \item Porque sólo se escribe en el hot path.
+  \item Porque una instrucción mala se aplica siempre.
+  \item Porque no se puede borrar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{92}{Antes de guardar un recuerdo nuevo, un sistema como Mem0\dots}
+\begin{opciones}
+  \item lo guarda siempre como un registro nuevo.
+  \item lo resume junto con toda la memoria anterior.
+  \item reentrena el modelo con ese recuerdo.
+  \item lo compara con lo que ya hay y decide si agregar, actualizar, borrar o nada.
+\end{opciones}
+\end{minipage}\par
+\pregunta{93}{En una memoria bitemporal (Zep), ¿qué pasa cuando un hecho deja de ser cierto?}
+\begin{opciones}
+  \item Se borra para siempre.
+  \item No se borra: se le pone fecha de fin (se cierra la arista).
+  \item Se mueve a la memoria procedural.
+  \item Se duplica con la fecha nueva.
+\end{opciones}
+\end{minipage}\par
+\pregunta{94}{En Generative Agents, ¿cómo se puntúa qué recuerdo traer?}
+\begin{opciones}
+  \item Frecuencia de uso + largo del texto.
+  \item Relevancia + recencia + importancia.
+  \item Sólo similitud coseno.
+  \item Sólo la fecha más reciente.
+\end{opciones}
+\end{minipage}\par
+\pregunta{95}{¿Qué tipo de pregunta justifica usar un grafo de conocimiento en vez de búsqueda por similitud?}
+\begin{opciones}
+  \item Una que busca sinónimos de una palabra.
+  \item Una que pide un dato suelto.
+  \item Una multi-hop, cuya respuesta es un camino entre varios hechos.
+  \item Una que pide resumir un único documento.
+\end{opciones}
+\end{minipage}\par
+\pregunta{96}{En un knowledge graph, cada hecho se representa como\dots}
+\begin{opciones}
+  \item un chunk de texto con overlap.
+  \item un vector de embedding.
+  \item un triple (sujeto, relación, objeto).
+  \item una comunidad de nodos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{97}{¿Cómo se construye el grafo en GraphRAG?}
+\begin{opciones}
+  \item Se toma el grafo de atención del Transformer.
+  \item Se conectan los chunks cuyo coseno supera un umbral.
+  \item Se arma a mano, con expertos del dominio.
+  \item Un LLM extrae entidades y relaciones de cada chunk con un schema, y cada arista guarda su pasaje.
+\end{opciones}
+\end{minipage}\par
+\pregunta{98}{``Reg. 1098/2007'' y ``Reglamento 1098 de 2007'' terminan siendo un solo nodo. ¿Cómo se llama ese proceso?}
+\begin{opciones}
+  \item Entity resolution.
+  \item Detección de comunidades.
+  \item Búsqueda local.
+  \item Entity linking.
+\end{opciones}
+\end{minipage}\par
+\pregunta{99}{Para responder sobre el grafo una pregunta que nombra entidades, ¿cuál es el primer paso?}
+\begin{opciones}
+  \item Re-extraer todo el grafo.
+  \item Escribir un reporte por comunidad.
+  \item Entity linking: encontrar los nodos de los que habla la pregunta.
+  \item Detectar comunidades con Leiden.
+\end{opciones}
+\end{minipage}\par
+\pregunta{100}{¿Qué hace la \emph{búsqueda local} de GraphRAG?}
+\begin{opciones}
+  \item Busca por coseno sobre todos los chunks.
+  \item Junta el vecindario a 1--2 saltos de los nodos de la pregunta, con los pasajes que respaldan cada arista.
+  \item Recorre el grafo entero de forma aleatoria.
+  \item Hace map-reduce sobre los reportes de comunidad.
+\end{opciones}
+\end{minipage}\par
+\pregunta{101}{¿Cómo responde la \emph{búsqueda global} de GraphRAG una pregunta como ``¿cuáles son los temas del corpus?''?}
+\begin{opciones}
+  \item Con PageRank personalizado desde la pregunta.
+  \item Con el top-k de los chunks más parecidos.
+  \item Con entity linking sobre las entidades de la pregunta.
+  \item Con map-reduce sobre los reportes de comunidad que se escribieron antes de las preguntas.
+\end{opciones}
+\end{minipage}\par
+\pregunta{102}{En GraphRAG, ¿para qué se usa el algoritmo de Leiden?}
+\begin{opciones}
+  \item Para detectar comunidades: grupos de nodos más conectados entre sí que con el resto.
+  \item Para extraer triples de cada chunk.
+  \item Para rankear documentos por puesto.
+  \item Para unificar nombres de entidades.
+\end{opciones}
+\end{minipage}\par
+\pregunta{103}{¿Qué diferencia a LazyGraphRAG de GraphRAG?}
+\begin{opciones}
+  \item Escribe un reporte por comunidad antes de las preguntas.
+  \item No usa grafo: es búsqueda vectorial pura.
+  \item Usa un LLM más grande para extraer las entidades.
+  \item Arma el grafo sin LLM y resume recién al leer, sólo lo que toca la pregunta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{104}{¿Qué idea toma HippoRAG para recuperar sobre el grafo?}
+\begin{opciones}
+  \item PageRank personalizado desde las entidades de la pregunta.
+  \item Reranking con cross-encoder.
+  \item Búsqueda híbrida con RRF.
+  \item Map-reduce sobre comunidades.
+\end{opciones}
+\end{minipage}\par
+\pregunta{105}{¿Qué es LangGraph?}
+\begin{opciones}
+  \item Un knowledge graph de lenguaje natural.
+  \item Un algoritmo de detección de comunidades.
+  \item Un grafo de control, cuyos nodos son pasos del programa: no es un grafo de conocimiento.
+  \item El formato estándar de triples RDF.
+\end{opciones}
+\end{minipage}\par
+\pregunta{106}{Llega una pregunta por un dato suelto (``¿qué fecha tiene el Reglamento X?''). ¿Qué conviene?}
+\begin{opciones}
+  \item Rutearla a la búsqueda vectorial o léxica, porque ahí el grafo no gana.
+  \item Reconstruir el grafo con un schema más estricto.
+  \item Usar siempre la búsqueda global.
+  \item Hacer PageRank sobre todo el grafo.
+\end{opciones}
+\end{minipage}\par
+\pregunta{107}{Para consultar el grafo con Cypher (Neo4j), ¿qué es lo más seguro?}
+\begin{opciones}
+  \item Hacer un recorrido completo del grafo.
+  \item Convertir la pregunta en un embedding.
+  \item Dejar que el LLM escriba la consulta entera.
+  \item Usar plantillas con huecos que el modelo llena.
+\end{opciones}
+\end{minipage}\par
+\pregunta{108}{¿Cuál es un costo o riesgo de construir un grafo de conocimiento?}
+\begin{opciones}
+  \item No permite citar la fuente de cada hecho.
+  \item Lo que el extractor no escribió no existe, y lo que escribió mal se recorre igual.
+  \item Se paga recién cuando llega la primera pregunta.
+  \item Ninguno: el grafo es siempre más preciso que los vectores.
+\end{opciones}
+\end{minipage}\par
+\pregunta{109}{Cuando la memoria la maneja el modelo como una herramienta (MemGPT, Letta)\dots}
+\begin{opciones}
+  \item eso ya es un agente.
+  \item deja de hacer falta el harness.
+  \item sigue siendo un pipeline fijo.
+  \item el modelo actualiza sus pesos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{110}{¿Cuáles son las cuatro operaciones sobre el contexto que cierran el bloque de memoria?}
+\begin{opciones}
+  \item Planificar, ejecutar, verificar y reflexionar.
+  \item Tokenizar, embeber, indexar y generar.
+  \item Escribir, seleccionar, comprimir y aislar.
+  \item Leer, borrar, copiar y pegar.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{10}
+\section{Agentes y Herramientas (parte 1): el loop}
+\pregunta{111}{¿Cuál es la definición corta de agente que se dio en clase?}
+\begin{opciones}
+  \item Un modelo que usa herramientas en un loop para cumplir una meta.
+  \item Un modelo fine-tuneado para conversar.
+  \item Un pipeline fijo que llama a un LLM.
+  \item Un modelo con una ventana de contexto infinita.
+\end{opciones}
+\end{minipage}\par
+\pregunta{112}{En un agente, ¿quién ejecuta la herramienta?}
+\begin{opciones}
+  \item El harness (el programa); el modelo sólo escribe el pedido.
+  \item El tokenizer, que reconoce la llamada.
+  \item El modelo, durante la generación.
+  \item El usuario, a mano.
+\end{opciones}
+\end{minipage}\par
+\pregunta{113}{¿Qué es el estado de un agente?}
+\begin{opciones}
+  \item El KV cache, que persiste entre sesiones.
+  \item Los pesos del modelo, que se actualizan en cada paso.
+  \item Una variable global dentro del modelo.
+  \item Una lista de mensajes que crece y que el modelo relee en cada vuelta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{114}{En ReAct, ¿qué es lo que ancla al modelo a la realidad?}
+\begin{opciones}
+  \item La observación que devuelve la herramienta.
+  \item El system prompt.
+  \item La temperatura baja.
+  \item El pensamiento (Thought).
+\end{opciones}
+\end{minipage}\par
+\pregunta{115}{¿Qué ve el modelo de una herramienta?}
+\begin{opciones}
+  \item Sólo la tool spec: nombre, descripción y schema de argumentos.
+  \item Los logs de ejecuciones anteriores.
+  \item Nada: la elige al azar.
+  \item El código fuente de la herramienta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{116}{Las tool specs\dots}
+\begin{opciones}
+  \item sólo se envían cuando el modelo pide una herramienta.
+  \item se envían una sola vez por sesión.
+  \item viajan en cada llamada y se pagan aunque no se usen.
+  \item se guardan en los pesos del modelo.
+\end{opciones}
+\end{minipage}\par
+\pregunta{117}{El contrato de una herramienta (su schema)\dots}
+\begin{opciones}
+  \item garantiza que la herramienta nunca falle.
+  \item no garantiza nada, ni siquiera la forma.
+  \item garantiza que la herramienta elegida sea la correcta.
+  \item garantiza la forma de la llamada, no que sea la decisión correcta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{118}{Si una herramienta devuelve un error, un buen harness\dots}
+\begin{opciones}
+  \item oculta el error y sigue.
+  \item se lo devuelve al modelo como una observación.
+  \item corta el loop en seguida y no avisa.
+  \item reintenta la misma llamada para siempre.
+\end{opciones}
+\end{minipage}\par
+\pregunta{119}{¿Cuándo hace falta un agente en vez de un RAG que busca una sola vez?}
+\begin{opciones}
+  \item Cuando la pregunta es corta.
+  \item Cuando cada dato depende del anterior y el camino no se puede escribir de antemano.
+  \item Cuando el modelo es chico.
+  \item Siempre que haya más de un documento.
+\end{opciones}
+\end{minipage}\par
+\pregunta{120}{¿Qué falla no detecta ningún guardrail?}
+\begin{opciones}
+  \item Un loop que no termina nunca.
+  \item Una llamada con argumentos mal formados.
+  \item Una tool spec que describe mal lo que hace la herramienta.
+  \item Una respuesta final sin evidencia en la lista.
+\end{opciones}
+\end{minipage}\par
+\pregunta{121}{``El modelo pone el techo; el harness\dots''}
+\begin{opciones}
+  \item reemplaza al modelo.
+  \item sólo sirve para mostrar la respuesta.
+  \item define cuánto se alcanza.
+  \item no influye en el resultado.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{11}
+\section{Agentes y Herramientas (parte 2): herramientas, MCP y autonomía}
+\pregunta{122}{¿Qué mostró SWE-agent sobre el diseño de herramientas?}
+\begin{opciones}
+  \item Que hay que tener más de 100 herramientas.
+  \item Que con el mismo modelo, cambiar sólo las herramientas mejoró mucho el resultado.
+  \item Que conviene esconderle las herramientas al modelo.
+  \item Que las herramientas no importan si el modelo es grande.
+\end{opciones}
+\end{minipage}\par
+\pregunta{123}{Para evitar que el agente haga algo peligroso, ¿qué es más seguro?}
+\begin{opciones}
+  \item Diseñar la herramienta para que la llamada fácil sea la correcta.
+  \item Escribir una advertencia en la descripción.
+  \item Subir la temperatura.
+  \item Agregar más herramientas parecidas.
+\end{opciones}
+\end{minipage}\par
+\pregunta{124}{¿Cómo se clasifican las herramientas por riesgo?}
+\begin{opciones}
+  \item Por cuántas veces se usan.
+  \item Por el largo de su descripción.
+  \item Por lo peor que pueden hacer: leer se ejecuta, escribir se pregunta.
+  \item Todas se ejecutan sin preguntar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{125}{¿Qué pasa si se cargan demasiadas herramientas?}
+\begin{opciones}
+  \item Empeora la selección; se consolida, se achica el catálogo o se usa tool search.
+  \item El modelo se vuelve más preciso.
+  \item Se rompe el protocolo MCP.
+  \item No pasa nada: el modelo elige siempre bien.
+\end{opciones}
+\end{minipage}\par
+\pregunta{126}{¿Qué problema resuelve MCP?}
+\begin{opciones}
+  \item Convierte $N\times M$ integraciones en $N+M$.
+  \item Hace que el modelo ejecute herramientas por sí mismo.
+  \item Elimina la necesidad de tool specs.
+  \item Reemplaza al loop del agente.
+\end{opciones}
+\end{minipage}\par
+\pregunta{127}{¿Quién ``habla'' MCP?}
+\begin{opciones}
+  \item El programa (cliente) con el servidor; para el modelo es una tool spec más.
+  \item El modelo, que fue entrenado en el protocolo.
+  \item El tokenizer.
+  \item El usuario, escribiendo JSON-RPC.
+\end{opciones}
+\end{minipage}\par
+\pregunta{128}{En MCP, ¿quién decide usar un \emph{resource}?}
+\begin{opciones}
+  \item El modelo.
+  \item El usuario.
+  \item El servidor.
+  \item La aplicación.
+\end{opciones}
+\end{minipage}\par
+\pregunta{129}{¿Qué es la ``trifecta letal'' (Willison)?}
+\begin{opciones}
+  \item Modelo + harness + guardrails.
+  \item Tres herramientas que se llaman en paralelo.
+  \item Tools + resources + prompts.
+  \item Datos privados + texto ajeno + una salida al exterior.
+\end{opciones}
+\end{minipage}\par
+\pregunta{130}{Según el criterio de la clase, ¿cuándo conviene usar un agente?}
+\begin{opciones}
+  \item Siempre, porque es más flexible.
+  \item Cuando hay un solo camino conocido.
+  \item Sólo cuando el camino no se puede escribir, y en el escalón más bajo posible.
+  \item Nunca: siempre gana un pipeline.
+\end{opciones}
+\end{minipage}\par
+\pregunta{131}{¿Qué son los \emph{workflows}, según Anthropic?}
+\begin{opciones}
+  \item Agentes multi-agente.
+  \item Planes generados por el modelo.
+  \item Servidores MCP.
+  \item Caminos escritos de antemano que usan modelos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{132}{Un agente de código corre sus programas en un proceso con timeout. ¿Eso alcanza como aislamiento?}
+\begin{opciones}
+  \item No hace falta aislar el código generado.
+  \item No: un proceso con timeout no es un sandbox.
+  \item Sí, si además pide permiso.
+  \item Sí, el timeout impide cualquier daño.
+\end{opciones}
+\end{minipage}\par
+\pregunta{133}{Un framework como \texttt{create\_agent} de LangChain es\dots}
+\begin{opciones}
+  \item un reemplazo de las tool specs.
+  \item un modelo distinto, entrenado para ser agente.
+  \item una garantía de que el agente no falla.
+  \item el mismo loop escrito por otro: hay que revisar qué tool spec escribe y qué guardrails trae.
+\end{opciones}
+\end{minipage}\par
+\setcounter{section}{12}
+\section{Planning, Diagnóstico y Verificación}
+\pregunta{134}{¿Cómo funciona ReWOO?}
+\begin{opciones}
+  \item Cada paso lo resuelve un agente que puede re-planificar.
+  \item El modelo anota y tacha tareas dentro del loop.
+  \item Los pasos independientes corren en paralelo.
+  \item Un planner escribe todo el plan antes de ver resultados y un worker lo ejecuta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{135}{¿Qué agrega plan-and-execute respecto de ReWOO?}
+\begin{opciones}
+  \item Escribe el plan con referencias \#E1, \#E2.
+  \item Elimina la necesidad de herramientas.
+  \item Cada paso lo resuelve un agente que ve los resultados, y se puede re-planificar.
+  \item Gasta menos llamadas.
+\end{opciones}
+\end{minipage}\par
+\pregunta{136}{¿Qué aporta LLMCompiler?}
+\begin{opciones}
+  \item Compila el prompt a código máquina.
+  \item El plan marca qué depende de qué, y lo independiente corre en paralelo.
+  \item Verifica cada número contra las herramientas.
+  \item Reemplaza al planner por reglas fijas.
+\end{opciones}
+\end{minipage}\par
+\pregunta{137}{``Un plan ordena, no completa.'' ¿Qué significa?}
+\begin{opciones}
+  \item Que el plan reemplaza a la verificación.
+  \item Que si falta un paso necesario, el plan no lo agrega.
+  \item Que el plan tiene que estar en orden alfabético.
+  \item Que el plan siempre completa la tarea.
+\end{opciones}
+\end{minipage}\par
+\pregunta{138}{¿Por qué separar un conjunto de desarrollo de uno de prueba?}
+\begin{opciones}
+  \item Porque así se entrena más rápido.
+  \item Porque si se mide donde se miró, la mejora puede venir sólo de haber mirado.
+  \item No hace falta separarlos.
+  \item Porque el de prueba tiene que ser más grande.
+\end{opciones}
+\end{minipage}\par
+\pregunta{139}{¿Qué descarta la línea de base ``votar'' (gastar lo mismo)?}
+\begin{opciones}
+  \item Que la tarea sea imposible.
+  \item Que la mejora venga de gastar más cómputo y no del cambio al agente.
+  \item Que hiciera falta el loop.
+  \item Que el modelo ya supiera la respuesta.
+\end{opciones}
+\end{minipage}\par
+\pregunta{140}{¿Qué mide pass\textasciicircum k?}
+\begin{opciones}
+  \item El costo de $k$ intentos.
+  \item Si la tarea se resuelve en \emph{todos} los $k$ intentos: la confiabilidad.
+  \item La cantidad de herramientas por intento.
+  \item Si se resuelve en \emph{alguno} de los $k$ intentos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{141}{Un agente tiene pass@5 $=0.9$. ¿Qué podés decir de su pass\textasciicircum 5?}
+\begin{opciones}
+  \item Que es mayor o igual a 0.9.
+  \item Que es exactamente 0.9.
+  \item Que es menor o igual a 0.9.
+  \item Nada: no se relacionan.
+\end{opciones}
+\end{minipage}\par
+\pregunta{142}{En una comparación pareada entre dos versiones de un agente, ¿qué tareas informan?}
+\begin{opciones}
+  \item Todas por igual.
+  \item Sólo las que ambas versiones resuelven.
+  \item Sólo las más difíciles.
+  \item Sólo las que cambian de resultado entre versiones (test de signo).
+\end{opciones}
+\end{minipage}\par
+\pregunta{143}{Con el agente a temperatura 0, la misma configuración dio 17 y 19 aciertos. ¿Qué se concluye?}
+\begin{opciones}
+  \item Que hay ruido: una diferencia chica todavía no es una mejora.
+  \item Que el modelo aprendió entre corridas.
+  \item Que la segunda corrida es la correcta.
+  \item Que temperatura 0 garantiza resultados idénticos.
+\end{opciones}
+\end{minipage}\par
+\pregunta{144}{¿Cuándo funciona la autocorrección de un modelo?}
+\begin{opciones}
+  \item Siempre que se le pida ``revisá tu respuesta''.
+  \item Cuando hay una señal externa, como en CRITIC, que chequea contra las herramientas.
+  \item Sólo con temperatura alta.
+  \item Nunca: siempre empeora.
+\end{opciones}
+\end{minipage}\par
+\pregunta{145}{¿Qué hace Reflexion?}
+\begin{opciones}
+  \item Le pide a un humano que corrija.
+  \item Guarda la señal del verificador como una lección en palabras para el próximo intento.
+  \item Repite el mismo intento sin cambios.
+  \item Actualiza los pesos con cada error.
+\end{opciones}
+\end{minipage}\par
+\pregunta{146}{¿Qué diferencia hay entre callbacks y middleware en las trazas de un agente?}
+\begin{opciones}
+  \item Los callbacks cambian lo que pasa; el middleware observa.
+  \item Son sinónimos.
+  \item Los callbacks observan; el middleware cambia lo que pasa.
+  \item Ninguno sirve para diagnosticar.
+\end{opciones}
+\end{minipage}\par
+\pregunta{147}{Si una herramienta devuelve un dato falso, un verificador estilo CRITIC\dots}
+\begin{opciones}
+  \item lo detecta siempre.
+  \item reemplaza el dato por la respuesta del modelo.
+  \item corrige la herramienta.
+  \item va a estar de acuerdo con el dato, porque chequea de dónde sale y no si es verdad.
+\end{opciones}
+\end{minipage}\par
+\pregunta{148}{¿Para qué sirve la frontera de Pareto entre acierto y costo?}
+\begin{opciones}
+  \item Para elegir siempre la versión más barata.
+  \item Para medir el ruido.
+  \item Para descartar las versiones que gastan más sin acertar más.
+  \item Para elegir siempre la versión que más acierta.
+\end{opciones}
+\end{minipage}\par
+\newpage
+\section*{Respuestas}
+\subsection*{Grilla para corregir}
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{center}
+\begin{tabular}{*{10}{p{1.15cm}}}
+\toprule
+\textbf{1}\,a & \textbf{2}\,b & \textbf{3}\,b & \textbf{4}\,c & \textbf{5}\,b & \textbf{6}\,b & \textbf{7}\,b & \textbf{8}\,c & \textbf{9}\,c & \textbf{10}\,b \\
+\textbf{11}\,a & \textbf{12}\,b & \textbf{13}\,a & \textbf{14}\,d & \textbf{15}\,c & \textbf{16}\,a & \textbf{17}\,c & \textbf{18}\,c & \textbf{19}\,c & \textbf{20}\,b \\
+\textbf{21}\,d & \textbf{22}\,c & \textbf{23}\,d & \textbf{24}\,a & \textbf{25}\,c & \textbf{26}\,b & \textbf{27}\,c & \textbf{28}\,c & \textbf{29}\,d & \textbf{30}\,d \\
+\textbf{31}\,b & \textbf{32}\,d & \textbf{33}\,c & \textbf{34}\,b & \textbf{35}\,c & \textbf{36}\,a & \textbf{37}\,b & \textbf{38}\,d & \textbf{39}\,a & \textbf{40}\,c \\
+\textbf{41}\,a & \textbf{42}\,d & \textbf{43}\,c & \textbf{44}\,a & \textbf{45}\,a & \textbf{46}\,b & \textbf{47}\,d & \textbf{48}\,c & \textbf{49}\,a & \textbf{50}\,a \\
+\textbf{51}\,d & \textbf{52}\,c & \textbf{53}\,b & \textbf{54}\,d & \textbf{55}\,d & \textbf{56}\,d & \textbf{57}\,a & \textbf{58}\,d & \textbf{59}\,a & \textbf{60}\,c \\
+\textbf{61}\,d & \textbf{62}\,b & \textbf{63}\,b & \textbf{64}\,d & \textbf{65}\,b & \textbf{66}\,d & \textbf{67}\,b & \textbf{68}\,a & \textbf{69}\,d & \textbf{70}\,a \\
+\textbf{71}\,b & \textbf{72}\,b & \textbf{73}\,a & \textbf{74}\,d & \textbf{75}\,d & \textbf{76}\,c & \textbf{77}\,a & \textbf{78}\,d & \textbf{79}\,b & \textbf{80}\,d \\
+\textbf{81}\,c & \textbf{82}\,c & \textbf{83}\,a & \textbf{84}\,d & \textbf{85}\,a & \textbf{86}\,a & \textbf{87}\,b & \textbf{88}\,a & \textbf{89}\,a & \textbf{90}\,c \\
+\textbf{91}\,c & \textbf{92}\,d & \textbf{93}\,b & \textbf{94}\,b & \textbf{95}\,c & \textbf{96}\,c & \textbf{97}\,d & \textbf{98}\,a & \textbf{99}\,c & \textbf{100}\,b \\
+\textbf{101}\,d & \textbf{102}\,a & \textbf{103}\,d & \textbf{104}\,a & \textbf{105}\,c & \textbf{106}\,a & \textbf{107}\,d & \textbf{108}\,b & \textbf{109}\,a & \textbf{110}\,c \\
+\textbf{111}\,a & \textbf{112}\,a & \textbf{113}\,d & \textbf{114}\,a & \textbf{115}\,a & \textbf{116}\,c & \textbf{117}\,d & \textbf{118}\,b & \textbf{119}\,b & \textbf{120}\,c \\
+\textbf{121}\,c & \textbf{122}\,b & \textbf{123}\,a & \textbf{124}\,c & \textbf{125}\,a & \textbf{126}\,a & \textbf{127}\,a & \textbf{128}\,d & \textbf{129}\,d & \textbf{130}\,c \\
+\textbf{131}\,d & \textbf{132}\,b & \textbf{133}\,d & \textbf{134}\,d & \textbf{135}\,c & \textbf{136}\,b & \textbf{137}\,b & \textbf{138}\,b & \textbf{139}\,b & \textbf{140}\,b \\
+\textbf{141}\,c & \textbf{142}\,d & \textbf{143}\,a & \textbf{144}\,b & \textbf{145}\,b & \textbf{146}\,c & \textbf{147}\,d & \textbf{148}\,c &  &  \\
+\bottomrule
+\end{tabular}
+\end{center}
+}
+
+\subsection*{Explicaciones}
+{\small
+\subsection*{Clase 2}
+\respuesta{1}{a}{\emph{Es la información que el token aporta si otro token lo atiende.} $Q$ y $K$ deciden \emph{a quién} se atiende; $V$ es \emph{qué} se transporta.}
+\respuesta{2}{b}{\emph{Para controlar la varianza de $q\cdot k$ y que el softmax no se sature.} Es control de varianza: si el softmax se satura, el gradiente se apaga.}
+\respuesta{3}{b}{\emph{Porque la atención es ciega al orden de los tokens.} La atención es equivariante a permutaciones; por eso se suma $\text{embedding}+\text{PE}$.}
+\respuesta{4}{c}{\emph{Pone en $-\infty$ los tokens futuros antes del softmax para que no se vean.} Después del softmax esos pesos quedan en cero. Que no se mezclen las secuencias del batch es otra cosa: el batch es sólo paralelismo.}
+\respuesta{5}{b}{\emph{La FFN (red feed-forward).} La atención \emph{comunica} tokens; la FFN \emph{procesa} cada uno.}
+\respuesta{6}{b}{\emph{Para que se pueda entrenar un modelo con muchos bloques apilados.} Residual + LayerNorm = profundidad entrenable.}
+\respuesta{7}{b}{\emph{BERT, para comprender y representar texto.} Encoder-only = BERT (atención bidireccional). Decoder-only = GPT. Encoder-decoder = T5 y el paper original.}
+\respuesta{8}{c}{\emph{$Q$ viene del decoder y $K$, $V$ vienen del encoder.} En self-attention, Q, K y V salen de la misma secuencia; en cross, Q sale de una y K, V de la otra.}
+\respuesta{9}{c}{\emph{Captura varias relaciones a la vez sin sumar parámetros en Q/K/V.} $H$ cabezas en subespacios de tamaño $C/H$: los mismos parámetros que una cabeza grande.}
+\respuesta{10}{b}{\emph{Cuadráticamente, $O(T^2)$.} Cada token atiende a todos los demás. Por eso las secuencias largas son caras (y por eso importa la tokenización).}
+\subsection*{Clase 3}
+\respuesta{11}{a}{\emph{Se cuentan los pares adyacentes y se fusiona el más frecuente, sin gradiente.} El tokenizer se entrena aparte: es un conteo de frecuencias, no una red.}
+\respuesta{12}{b}{\emph{Porque son un alfabeto base chico, fijo y universal de 256 símbolos.} Partir de bytes evita el fuera-de-vocabulario. UTF-8 no comprime: sólo cambia la unidad (y de hecho $T$ crece).}
+\respuesta{13}{a}{\emph{en el orden en que se aprendieron.} Encode usa la prioridad de merge, no la frecuencia. La frecuencia se usa sólo al entrenar.}
+\respuesta{14}{d}{\emph{1256.} Vocabulario $=256$ bytes base $+$ cantidad de merges.}
+\respuesta{15}{c}{\emph{Porque ve tokens y no caracteres.} Muchas rarezas de los LLMs vienen de la tokenización, no del razonamiento.}
+\respuesta{16}{a}{\emph{Un token frecuente para el tokenizer y ausente en el corpus del modelo queda con un embedding sin entrenar.} El tokenizer y el modelo se entrenan con corpus distintos.}
+\respuesta{17}{c}{\emph{Para que los merges no crucen fronteras entre palabras, números, puntuación y espacios.} Sin el splitting, ``perro'', ``perro.'' y ``perro!'' serían tokens distintos.}
+\respuesta{18}{c}{\emph{SentencePiece es una librería que puede correr BPE o Unigram.} Algoritmos: BPE, WordPiece, Unigram. Librerías: tiktoken (sólo infiere) y SentencePiece (entrena e infiere).}
+\respuesta{19}{c}{\emph{Parte de un vocabulario grande y lo poda (top-down).} BPE construye de abajo hacia arriba; Unigram poda de arriba hacia abajo. ``Fusionar el par que más sube la verosimilitud'' describe a WordPiece.}
+\subsection*{Clase 4}
+\respuesta{20}{b}{\emph{leer la fila $i$ de la tabla.} Es un lookup, lo mismo que \texttt{one\_hot(i) @ C}.}
+\respuesta{21}{d}{\emph{Que las palabras que aparecen en contextos parecidos tienen significados parecidos.} Es la base de todos los embeddings (el ejemplo del ``tezgüino'').}
+\respuesta{22}{c}{\emph{0.} One-hot codifica identidad y nada de significado: todos los pares son ortogonales.}
+\respuesta{23}{d}{\emph{Cambia un softmax sobre todo el vocabulario por $k+1$ clasificaciones binarias.} Pasa de $O(V)$ a $O(k)$: son preguntas binarias del tipo ``¿este par es real?'', con sigmoide.}
+\respuesta{24}{a}{\emph{Dan un vector fijo por palabra y no distinguen sentidos (``banco'').} Son embeddings estáticos. La solución son los contextuales (self-attention).}
+\respuesta{25}{c}{\emph{Porque nunca lo entrenaron para que significados cercanos queden cerca en coseno.} BERT es un motor de comprensión, no un medidor de similitud ``de fábrica''.}
+\respuesta{26}{b}{\emph{BERT + pooling + entrenamiento contrastivo.} ``El pretraining pone el conocimiento; el contrastivo pone la métrica.''}
+\respuesta{27}{c}{\emph{Re-indexar todos los documentos con el modelo nuevo.} Un embedder, un espacio: la query y los documentos se embeben con el mismo modelo.}
+\respuesta{28}{c}{\emph{Ignora el orden: ``el perro mordió al hombre'' y ``el hombre mordió al perro'' dan igual.} Es un buen piso (captura el tema), pero pierde el orden, se diluye con el relleno y descarta lo que no está en el vocabulario.}
+\respuesta{29}{d}{\emph{del último token, que es el único que vio toda la oración.} Como el GPT es causal, sólo el último token vio a todos los anteriores.}
+\respuesta{30}{d}{\emph{una query corta contra pasajes largos.} Simétrica = textos del mismo tipo (duplicados, por ejemplo). Asimétrica = query $\to$ pasaje.}
+\subsection*{Clase 5}
+\respuesta{31}{b}{\emph{$\exp(\text{cross-entropy})$: cuántas opciones efectivas tiene el modelo en duda.} Va de 1 (perfecto) a $V$. Es mal juez de la data: depende del tokenizer y no mide razonar.}
+\respuesta{32}{d}{\emph{dos entrenamientos idénticos salvo un factor, evaluados en tareas con respuesta conocida.} Es el buen juez de las decisiones de datos: cada decisión se gana midiendo.}
+\respuesta{33}{c}{\emph{Que con el mismo cómputo, un modelo más chico y con más datos le gana a uno más grande.} Chinchilla (70B) le ganó a Gopher (280B). Para entrenar, el óptimo es $\sim$20 tokens por parámetro.}
+\respuesta{34}{b}{\emph{Porque importa el costo de inferencia, y un modelo chico es más barato de servir.} ``20 tokens por parámetro'' es el óptimo sólo para el costo de entrenar.}
+\respuesta{35}{c}{\emph{Sabe mucho pero no se comporta como asistente: puede contestar una pregunta con más preguntas.} Es un ``simulador de documentos de internet'': el conocimiento está y le falta el comportamiento.}
+\respuesta{36}{a}{\emph{Continued pretraining, mezclando datos viejos.} Conocimiento nuevo $\to$ continued pretraining. Comportamiento nuevo $\to$ SFT. Los datos viejos se mezclan para evitar el catastrophic forgetting.}
+\respuesta{37}{b}{\emph{Sólo sobre los de la respuesta; el prompt se enmascara.} Es el mismo loop de next-token, con pares instrucción $\to$ respuesta.}
+\respuesta{38}{d}{\emph{Tiene que ser el mismo al entrenar y al servir.} Serializa los roles (system, user, assistant) con tokens especiales: si cambia, el modelo ve algo distinto de lo que aprendió.}
+\respuesta{39}{a}{\emph{Aprende el cambio como $\Delta W=BA$, de rango bajo, con el modelo base congelado.} Entrena menos del 1\% de los pesos y se puede fusionar con $W$, así que no agrega latencia.}
+\respuesta{40}{c}{\emph{El modelo base congelado.} El base se cuantiza en NF4; los adapters siguen en alta precisión y los cálculos se hacen en 16 bits.}
+\respuesta{41}{a}{\emph{Para que al arrancar el modelo sea idéntico al base.} Con $B=0$, $\Delta W=BA=0$: el entrenamiento arranca exactamente desde el base.}
+\subsection*{Clase 6}
+\respuesta{42}{d}{\emph{Un verificador que chequea si la respuesta es correcta.} Es RLVR. El verificador es objetivo y no se engaña.}
+\respuesta{43}{c}{\emph{el razonamiento largo emerge solo, mientras que el formato \texttt{<think>} se impone.} Se refuerza lo confiable, y eso empuja a respuestas más largas. El formato viene de un template o de un cold-start SFT.}
+\respuesta{44}{a}{\emph{Porque juzgar entre dos es mucho más fácil que generar o poner un puntaje absoluto.} La unidad es el par (chosen, rejected).}
+\respuesta{45}{a}{\emph{Bradley-Terry: $-\log\sigma(r_{\text{chosen}}-r_{\text{rejected}})$.} Aprende a darle más puntaje a la respuesta elegida que a la rechazada.}
+\respuesta{46}{b}{\emph{Una penalización KL contra el modelo de referencia (el SFT).} Es la ``correa'' que evita que la política se aleje y explote el reward model (``the the the'' con reward 1.0).}
+\respuesta{47}{d}{\emph{Una forma de llegar al objetivo de RLHF sin reward model y sin loop de RL.} Es una sola loss sobre los pares de preferencia. DPO no es una forma de correr PPO: es una forma de evitarlo.}
+\respuesta{48}{c}{\emph{el humano escribe principios y el modelo genera las críticas y las preferencias.} Su núcleo sobrevive hoy como LLM-as-a-judge.}
+\respuesta{49}{a}{\emph{son el mismo fenómeno con dos nombres.} ``Cuando una medida se vuelve objetivo, deja de ser buena medida.'' Un proxy optimizado se rompe.}
+\respuesta{50}{a}{\emph{La saturación y la contaminación.} Son baratos y reproducibles, pero se saturan en meses y puede que el modelo haya visto las respuestas. Además, no miden preferencia.}
+\respuesta{51}{d}{\emph{De posición, de verbosidad y de auto-preferencia.} Coincide con los humanos en $\sim$80\% de los casos, pero tiene esos tres sesgos.}
+\respuesta{52}{c}{\emph{Es la misma que Bradley-Terry: $P(A\text{ gana})=\sigma(\text{rating}_A-\text{rating}_B)$.} El mismo objeto, la comparación de preferencias, sirve para entrenar (RM, DPO) y para medir (juez, Arena).}
+\respuesta{53}{b}{\emph{probablemente el modelo está inventando.} Es detectar alucinaciones con self-consistency: lo que el modelo sabe tiende a repetirse.}
+\subsection*{Clase 7}
+\respuesta{54}{d}{\emph{La cantidad de demostraciones que hay en el contexto.} Probar varias veces se parece más a self-consistency.}
+\respuesta{55}{d}{\emph{Que los ejemplos enseñan sobre todo la forma de la tarea (formato, espacio de labels).} Hilo de la clase: forma vs capacidad. La capacidad viene de los pesos.}
+\respuesta{56}{d}{\emph{Lo que el modelo hace, no lo que sabe.} El prompt no reentrena: condiciona una distribución que ya está entrenada.}
+\respuesta{57}{a}{\emph{Porque cada token generado es un forward pass más: los tokens son cómputo.} Por eso ``pensemos paso a paso'' (zero-shot CoT) ya ayuda. Además, aparece con la escala.}
+\respuesta{58}{d}{\emph{Muestrear varias cadenas de razonamiento y quedarse con la respuesta más votada.} Repetir la pregunta es RE2; el árbol con backtracking es Tree-of-Thought.}
+\respuesta{59}{a}{\emph{En el decoder: los tokens que romperían el schema reciben logit $-\infty$ antes del softmax.} Pedir JSON en el prompt es una súplica, no una garantía. El constrained decoding compila el schema a un autómata.}
+\respuesta{60}{c}{\emph{antes que el campo con la respuesta.} ``Reason-then-structure'': los nombres de los campos también son prompt y el modelo genera en orden.}
+\respuesta{61}{d}{\emph{Tu código: el modelo sólo genera la llamada con los argumentos.} Function calling = structured outputs cuyo schema es la firma de una función. Es el puente a los agentes.}
+\respuesta{62}{b}{\emph{Que la información relevante se usa mejor al principio o al final del contexto.} Es una curva en U. Context Rot: la confiabilidad cae al crecer el input.}
+\respuesta{63}{b}{\emph{Rinde poco, porque el RL ya internalizó ese razonamiento.} Las técnicas de expandir ya están adentro del modelo.}
+\respuesta{64}{d}{\emph{Usa un LLM para buscar y optimizar el prompt.} Encontró una frase gatillo mejor que ``let's think step by step''. Es el escalón meta, junto con GEPA y context engineering.}
+\subsection*{Clase 8}
+\respuesta{65}{b}{\emph{Cuando el corpus no entra, cambia seguido o hace falta trazabilidad.} Si entra, pegar todo en el prompt muchas veces es lo correcto.}
+\respuesta{66}{d}{\emph{La reduce y la vuelve verificable, pero no la elimina.} Con citas y abstención (``no sé'') se puede verificar de dónde salió cada cosa.}
+\respuesta{67}{b}{\emph{Para emparchar los cortes ciegos que parten una oración al medio.} Cuando el documento tiene estructura (secciones, artículos), cortar por esa estructura es todavía mejor.}
+\respuesta{68}{a}{\emph{Porque el embedding descarta la forma superficial para quedarse con el significado.} El embedding es lossy por diseño: encuentra sinónimos pero no identificadores exactos. Para eso está BM25.}
+\respuesta{69}{d}{\emph{Un método léxico (sparse) que cuenta términos: frecuencia, rareza y largo.} BM25 no es semántico. Ve justamente la forma que el embedding pierde.}
+\respuesta{70}{a}{\emph{Porque los puntajes de cada canal tienen escalas distintas: se combina por puesto.} Cada documento suma $\frac{1}{60+\text{puesto}}$ por lista. Premia el consenso.}
+\respuesta{71}{b}{\emph{El cross-encoder lee query y pasaje juntos: es más preciso y más caro.} Por eso se usa en dos etapas: recuperar ancho y barato (bi-encoder) y después re-puntuar pocos (cross-encoder).}
+\respuesta{72}{b}{\emph{sólo reordena: no puede traer un pasaje que la primera etapa no trajo.} La recuperación fija el techo.}
+\respuesta{73}{a}{\emph{Generar una respuesta hipotética y buscar con ella; después ese texto se descarta.} El texto hipotético nunca llega a la respuesta. Prepender el título es contextual retrieval; entregar el padre es parent-document retrieval.}
+\respuesta{74}{d}{\emph{buscar con chunks chicos y entregarle al modelo el documento padre.} ``Lo que se indexa y lo que se entrega no tienen por qué ser lo mismo.''}
+\respuesta{75}{d}{\emph{Primero recall (que entre el relevante) y después precision.} ``Ensanchar, después afinar.'' Si el relevante no entró, ningún reranker lo salva.}
+\respuesta{76}{c}{\emph{Un índice de búsqueda aproximada (ANN) armado como un grafo por capas.} Es aproximado: puede no devolver el mejor. Es el motor dentro del vector store.}
+\respuesta{77}{a}{\emph{No: puede ser fiel a un pasaje equivocado.} Faithfulness mide si la respuesta es fiel a lo recuperado. Si se recuperó basura, puede ser fiel a basura.}
+\respuesta{78}{d}{\emph{Texto, metadatos y vector.} Los metadatos sirven para filtrar, citar, borrar y como control de acceso.}
+\subsection*{Clase 9}
+\respuesta{79}{b}{\emph{El harness le re-envía la conversación entera en cada turno.} ``El modelo no recuerda: lee.'' No tiene estado entre llamadas.}
+\respuesta{80}{d}{\emph{Reescribir la consulta con una llamada al modelo antes de buscar.} Query rewriting. Concatenar todo promedia y no funciona. Y ojo: el reescritor puede fallar sin avisar.}
+\respuesta{81}{c}{\emph{crece con el cuadrado de la cantidad de turnos.} Cada turno vuelve a pagar todo lo anterior en el prefill.}
+\respuesta{82}{c}{\emph{Abarata re-enviar un prefijo idéntico; si cambia algo arriba, se invalida.} Por eso recortar y resumir rompen el cache: cambian el prefijo.}
+\respuesta{83}{a}{\emph{El servidor lo rechaza o lo trunca en silencio.} La defensa es que el harness cuente tokens y arme la ventana dentro de un presupuesto.}
+\respuesta{84}{d}{\emph{Resumir el historial.} El resumen lo escribe un modelo: puede perder cosas e inventar. Recortar sólo olvida lo primero.}
+\respuesta{85}{a}{\emph{Map-reduce resume en paralelo y pierde lo que vive entre pedazos; refine va en orden, con contexto.} Top-k no sirve para preguntas globales: trae sólo una esquina del corpus.}
+\respuesta{86}{a}{\emph{corre el techo pero no lo saca.} Además, la ventana efectiva es más chica que la declarada (Lost in the Middle, Context Rot).}
+\respuesta{87}{b}{\emph{Achica el KV cache compartiendo $K$ y $V$ entre cabezas.} La ventana es, físicamente, memoria de GPU: claves y valores por token y por capa.}
+\respuesta{88}{a}{\emph{Re-enviar todo: si entra, con cache de prefijos, muchas veces gana.} Lo que está en la ventana le gana a lo que está en los pesos.}
+\subsection*{Clase 10}
+\respuesta{89}{a}{\emph{Un corpus que escribe el propio sistema: leer es RAG, lo nuevo es escribir.} Tiene que ganarle a dos vallas: no recordar nada y re-leer todo.}
+\respuesta{90}{c}{\emph{Semántica.} Semántica = hechos destilados. Episódica = lo que pasó, con fecha. Procedural = cómo actuar. De trabajo = la ventana.}
+\respuesta{91}{c}{\emph{Porque una instrucción mala se aplica siempre.} Guarda \emph{cómo actuar}: un error ahí contamina todas las respuestas futuras.}
+\respuesta{92}{d}{\emph{lo compara con lo que ya hay y decide si agregar, actualizar, borrar o nada.} Es la etapa de mantenimiento: escribir es donde el sistema se puede equivocar.}
+\respuesta{93}{b}{\emph{No se borra: se le pone fecha de fin (se cierra la arista).} Invalidar $\neq$ borrar. Pero si el usuario pide olvidar, hay que borrar de verdad.}
+\respuesta{94}{b}{\emph{Relevancia + recencia + importancia.} Ojo: normalizar con min-max estira también el ruido.}
+\respuesta{95}{c}{\emph{Una multi-hop, cuya respuesta es un camino entre varios hechos.} ``La similitud trae lo que se parece; un grafo trae lo que está conectado.'' Cada eslabón por separado se parece poco a la pregunta.}
+\respuesta{96}{c}{\emph{un triple (sujeto, relación, objeto).} Entidades en los nodos y relaciones rotuladas en las aristas (cita, modifica, se aplica a).}
+\respuesta{97}{d}{\emph{Un LLM extrae entidades y relaciones de cada chunk con un schema, y cada arista guarda su pasaje.} Se usa structured outputs. Guardar el pasaje permite auditar y citar. Es caro y se paga antes de la primera pregunta.}
+\respuesta{98}{a}{\emph{Entity resolution.} Resolution = unificar los nombres de una misma cosa. Linking = ubicar en el grafo lo que menciona la pregunta.}
+\respuesta{99}{c}{\emph{Entity linking: encontrar los nodos de los que habla la pregunta.} Un grafo no recibe preguntas: recibe nodos. Si el nodo de partida está mal, se tuerce todo.}
+\respuesta{100}{b}{\emph{Junta el vecindario a 1--2 saltos de los nodos de la pregunta, con los pasajes que respaldan cada arista.} Es como padre/hijo: se encuentra un nodo y se entrega lo que lo rodea. Hay que acotar los vecindarios porque explotan.}
+\respuesta{101}{d}{\emph{Con map-reduce sobre los reportes de comunidad que se escribieron antes de las preguntas.} La pregunta global no nombra entidades, así que no hay por dónde entrar. Es barata al leer porque se pagó al escribir.}
+\respuesta{102}{a}{\emph{Para detectar comunidades: grupos de nodos más conectados entre sí que con el resto.} Es el sucesor de Louvain y garantiza comunidades conectadas, en niveles jerárquicos. Cada comunidad es ``un tema que nadie nombró''.}
+\respuesta{103}{d}{\emph{Arma el grafo sin LLM y resume recién al leer, sólo lo que toca la pregunta.} GraphRAG resume al escribir; LazyGraphRAG espera la pregunta (indexa a $\sim$0,1\% del costo).}
+\respuesta{104}{a}{\emph{PageRank personalizado desde las entidades de la pregunta.} Recorre todos los caminos a la vez, y gana lo que está conectado por muchos lados (inspirado en el hipocampo).}
+\respuesta{105}{c}{\emph{Un grafo de control, cuyos nodos son pasos del programa: no es un grafo de conocimiento.} Confusión típica: un grafo de control de flujo no guarda hechos.}
+\respuesta{106}{a}{\emph{Rutearla a la búsqueda vectorial o léxica, porque ahí el grafo no gana.} El grafo no reemplaza a la búsqueda vectorial: se combinan y se rutea cada pregunta.}
+\respuesta{107}{d}{\emph{Usar plantillas con huecos que el modelo llena.} Que el LLM invente la consulta es riesgoso.}
+\respuesta{108}{b}{\emph{Lo que el extractor no escribió no existe, y lo que escribió mal se recorre igual.} Es caro y se paga \emph{antes} de la primera pregunta. Cada arista sí guarda su pasaje, así que se puede citar.}
+\respuesta{109}{a}{\emph{eso ya es un agente.} Hasta ahí decidían reglas del programa. Si decide el modelo, es un agente (la puerta a las clases 11 y 12).}
+\respuesta{110}{c}{\emph{Escribir, seleccionar, comprimir y aislar.} Aislar = usar sub-agentes con ventanas chicas en vez de una enorme.}
+\subsection*{Clase 11}
+\respuesta{111}{a}{\emph{Un modelo que usa herramientas en un loop para cumplir una meta.} En un agente, el modelo decide el próximo paso y el programa lo ejecuta.}
+\respuesta{112}{a}{\emph{El harness (el programa); el modelo sólo escribe el pedido.} ``El modelo no actúa: escribe.''}
+\respuesta{113}{d}{\emph{Una lista de mensajes que crece y que el modelo relee en cada vuelta.} Las observaciones de las herramientas se agregan a esa lista.}
+\respuesta{114}{a}{\emph{La observación que devuelve la herramienta.} El pensamiento agrega legibilidad. ``ReAct cambia alucinar por perderse.''}
+\respuesta{115}{a}{\emph{Sólo la tool spec: nombre, descripción y schema de argumentos.} El modelo no ve el código, ve la tool spec.}
+\respuesta{116}{c}{\emph{viajan en cada llamada y se pagan aunque no se usen.} Viajan como texto, a través de la plantilla de chat.}
+\respuesta{117}{d}{\emph{garantiza la forma de la llamada, no que sea la decisión correcta.} Una llamada bien formada puede ser la equivocada.}
+\respuesta{118}{b}{\emph{se lo devuelve al modelo como una observación.} Es la semilla de la autocorrección. Además hacen falta un tope de vueltas y un chequeo de evidencia.}
+\respuesta{119}{b}{\emph{Cuando cada dato depende del anterior y el camino no se puede escribir de antemano.} Si el camino se conoce, alcanza con un pipeline.}
+\respuesta{120}{c}{\emph{Una tool spec que describe mal lo que hace la herramienta.} El caso de los goles de Messi. Las otras tres fallas las cubren la validación, el tope de vueltas y el chequeo de evidencia.}
+\respuesta{121}{c}{\emph{define cuánto se alcanza.} Agente = modelo $\times$ harness.}
+\subsection*{Clase 12}
+\respuesta{122}{b}{\emph{Que con el mismo modelo, cambiar sólo las herramientas mejoró mucho el resultado.} Pasó de 11\% a 18\%. Diseñar herramientas es diseñar el contexto.}
+\respuesta{123}{a}{\emph{Diseñar la herramienta para que la llamada fácil sea la correcta.} Impedir $>$ advertir: una advertencia escrita no garantiza nada.}
+\respuesta{124}{c}{\emph{Por lo peor que pueden hacer: leer se ejecuta, escribir se pregunta.} Pedir permiso no reemplaza a un sandbox.}
+\respuesta{125}{a}{\emph{Empeora la selección; se consolida, se achica el catálogo o se usa tool search.} No hay número mágico (OpenAI sugiere menos de 20).}
+\respuesta{126}{a}{\emph{Convierte $N\times M$ integraciones en $N+M$.} Las herramientas viven en un servidor aparte y cualquier cliente las usa (JSON-RPC 2.0).}
+\respuesta{127}{a}{\emph{El programa (cliente) con el servidor; para el modelo es una tool spec más.} MCP estandariza \emph{dónde vive} la herramienta, no quién maneja el loop.}
+\respuesta{128}{d}{\emph{La aplicación.} Tools $\to$ el modelo; resources $\to$ la aplicación; prompts $\to$ el usuario.}
+\respuesta{129}{d}{\emph{Datos privados + texto ajeno + una salida al exterior.} Conectar un servidor MCP es dejar que otro escriba en tu prompt (tool poisoning).}
+\respuesta{130}{c}{\emph{Sólo cuando el camino no se puede escribir, y en el escalón más bajo posible.} Camino conocido $\to$ pipeline. Pocos caminos $\to$ router. Cada paso que decide el modelo multiplica los errores.}
+\respuesta{131}{d}{\emph{Caminos escritos de antemano que usan modelos.} Muchas veces son todo lo que hace falta.}
+\respuesta{132}{b}{\emph{No: un proceso con timeout no es un sandbox.} Actuar escribiendo un programa compone en una vuelta lo que el loop hace en varias, pero hay que aislarlo.}
+\respuesta{133}{d}{\emph{el mismo loop escrito por otro: hay que revisar qué tool spec escribe y qué guardrails trae.} El tope de vueltas y el chequeo de evidencia hay que ponerlos.}
+\subsection*{Clase 13}
+\respuesta{134}{d}{\emph{Un planner escribe todo el plan antes de ver resultados y un worker lo ejecuta.} Es barato (pocas llamadas) pero va a ciegas. Las otras opciones describen plan-and-execute, la lista de tareas y LLMCompiler.}
+\respuesta{135}{c}{\emph{Cada paso lo resuelve un agente que ve los resultados, y se puede re-planificar.} Es más flexible y hace más llamadas. ``Cuanto menos mira el plan, más barato y más frágil.''}
+\respuesta{136}{b}{\emph{El plan marca qué depende de qué, y lo independiente corre en paralelo.} Ahorra tiempo cuando los pasos son lentos.}
+\respuesta{137}{b}{\emph{Que si falta un paso necesario, el plan no lo agrega.} El programa puede exigir que el plan exista, no que sea bueno.}
+\respuesta{138}{b}{\emph{Porque si se mide donde se miró, la mejora puede venir sólo de haber mirado.} Se mira en desarrollo y se mide en prueba.}
+\respuesta{139}{b}{\emph{Que la mejora venga de gastar más cómputo y no del cambio al agente.} ``Libro cerrado'' descarta que ya lo supiera; ``camino fijo'' descarta que hiciera falta el loop.}
+\respuesta{140}{b}{\emph{Si la tarea se resuelve en \emph{todos} los $k$ intentos: la confiabilidad.} pass@k = alguno (si \emph{puede}); pass\textasciicircum k = todos (si se puede \emph{confiar}).}
+\respuesta{141}{c}{\emph{Que es menor o igual a 0.9.} Acertar en todos los intentos es más difícil que acertar en alguno.}
+\respuesta{142}{d}{\emph{Sólo las que cambian de resultado entre versiones (test de signo).} Con pocas tareas (24), un cambio tiene que ganar varias sin perder ninguna para salir del azar: es una cuestión de potencia.}
+\respuesta{143}{a}{\emph{Que hay ruido: una diferencia chica todavía no es una mejora.} Un número distinto todavía no es una mejora ni un empeoramiento.}
+\respuesta{144}{b}{\emph{Cuando hay una señal externa, como en CRITIC, que chequea contra las herramientas.} Sin información nueva no mejora, y puede romper lo que estaba bien.}
+\respuesta{145}{b}{\emph{Guarda la señal del verificador como una lección en palabras para el próximo intento.} Es memoria verbal de los errores, alimentada por una señal externa.}
+\respuesta{146}{c}{\emph{Los callbacks observan; el middleware cambia lo que pasa.} ``Sin traza, una corrida da un número; con traza, da un camino.''}
+\respuesta{147}{d}{\emph{va a estar de acuerdo con el dato, porque chequea de dónde sale y no si es verdad.} Si la fuente miente, el verificador está de acuerdo con ella.}
+\respuesta{148}{c}{\emph{Para descartar las versiones que gastan más sin acertar más.} Acierto y costo se miran juntos.}
+}
+\end{document}
